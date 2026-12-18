@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinlens-mcp"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.29,<2", "httpx>=0.28,<1", "Pillow>=12.2,<14"]
+readme = "README.md"
+description = "Pinterest reference search and visual analysis for design agents"
+
+[project.scripts]
+pinlens = "pinlens:main"
+
+[tool.setuptools]
+py-modules = ["pinlens"]

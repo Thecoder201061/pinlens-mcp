@@ -1,0 +1,78 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from PIL import Image
+
+import pinlens as p
+
+
+class Tests(unittest.TestCase):
+    def test_plan(self):
+        rows = p.plan_search("tea & coffee", "box", "Swiss")["searches"]
+        self.assertEqual(len(rows), 7)
+        self.assertIn("tea+%26+coffee", rows[0]["url"])
+
+    def test_contrast(self):
+        self.assertEqual(p.check_contrast("#FFFFFF", "#000000")["ratio"], 21)
+        self.assertFalse(p.check_contrast("#777777", "#FFFFFF")["normal_text_AA"])
+        self.assertTrue(p.check_contrast("#767676", "#FFFFFF")["normal_text_AA"])
+
+    def test_hosts(self):
+        for host in ["i.pinimg.com.evil.org", "i.pinimg.com@localhost", "localhost"]:
+            self.assertFalse(p.allowed("https://" + host + "/x.jpg"))
+
+    def test_escape(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, PINLENS_IMAGE_DIR=folder):
+            (Path(folder) / "leak.png").symlink_to(Path(__file__).resolve())
+            with self.assertRaises(ValueError):
+                p.read_image("leak.png")
+
+    @patch.dict(os.environ, PINTEREST_ACCESS_TOKEN="fixture")
+    @patch("pinlens.httpx.get")
+    def test_search(self, get):
+        url = "https://i.pinimg.com/736x/test.jpg"
+        get.return_value = httpx.Response(200, json={"items": [
+            {"id": "123", "media": {"images": {"736x": {"url": url, "width": 736}}}}
+        ], "bookmark": "next"})
+        result = p.search_pins("layout", country="in")
+        self.assertEqual(result["items"][0]["image"], url)
+        self.assertEqual(get.call_args.kwargs["params"]["country_code"], "IN")
+        self.assertTrue(get.call_args.args[0].endswith("/search/partner/pins"))
+        p.search_pins("layout", "mine", bookmark=result["bookmark"])
+        self.assertEqual(get.call_args.kwargs["params"]["bookmark"], "next")
+        self.assertTrue(get.call_args.args[0].endswith("/search/pins"))
+        for code in (401, 403, 429):
+            get.return_value = httpx.Response(code)
+            self.assertEqual(p.search_pins("x")["http"], code)
+
+
+class Wire(unittest.IsolatedAsyncioTestCase):
+    async def test_stdio(self):
+        with tempfile.TemporaryDirectory() as folder:
+            im = Image.new("RGB", (100, 100), "black")
+            im.paste("white", (0, 0, 25, 100))
+            im.save(Path(folder) / "sample.png")
+            params = StdioServerParameters(command=sys.executable, args=["-m", "pinlens"],
+                     env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
+            async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
+                await client.initialize()
+                self.assertEqual(len((await client.list_tools()).tools), 4)
+                plan = await client.call_tool("plan_search", dict(subject="tea", format="box", style="ink"))
+                self.assertFalse(plan.isError)
+                search = await client.call_tool("search_pins", {"query": "tea"})
+                self.assertEqual(search.structuredContent["status"], "link_only")
+                result = await client.call_tool("inspect_reference", {"source": "sample.png"})
+                self.assertFalse(result.isError, str(result.content[0])[:200])
+                self.assertEqual(result.content[1].type, "image")
+                self.assertEqual(json.loads(result.content[0].text)["palette"][0],
+                                 {"hex": "#000000", "percent": 75})
+                pair = await client.call_tool("check_contrast", dict(foreground="#000000", background="#FFFFFF"))
+                self.assertEqual(pair.structuredContent["ratio"], 21)
