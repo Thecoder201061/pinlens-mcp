@@ -142,6 +142,11 @@ def inspect_reference(source: str, colors: int = 5) -> list:
     """Return preview plus estimated HEX shares. Use a direct i.pinimg.com URL or relative image filename."""
     if not 2 <= colors <= 10:
         raise ValueError("Choose 2–10 colours.")
+    rgb, width, height = load_rgb(source)
+    return describe(rgb, width, height, source, colors)
+
+
+def load_rgb(source):
     raw = read_image(source)
     if len(raw) > MAX_BYTES:
         raise ValueError("Image exceeds 8 MiB.")
@@ -154,6 +159,10 @@ def inspect_reference(source: str, colors: int = 5) -> list:
         rgb = Raster.new("RGB", view.size, "white")
         rgba = view.convert("RGBA")
         rgb.paste(rgba, mask=rgba.getchannel("A"))
+    return rgb, width, height
+
+
+def describe(rgb, width, height, source, colors):
     output = io.BytesIO()
     rgb.save(output, "JPEG", quality=88)
     rgb.thumbnail((200, 200))
@@ -169,8 +178,136 @@ def inspect_reference(source: str, colors: int = 5) -> list:
     return [json.dumps(report), Image(data=output.getvalue(), format="jpeg")]
 
 
+@mcp.tool()
+def get_pin(pin_id: str) -> dict[str, object]:
+    """Fetch metadata and a preview URL for a numeric Pin ID accessible to the connected account."""
+    if not re.fullmatch(r"[0-9]{1,30}", pin_id):
+        raise ValueError("Use only the numeric Pin ID.")
+    url = f"https://www.pinterest.com/pin/{pin_id}/"
+    token = os.getenv("PINTEREST_ACCESS_TOKEN", "").strip()
+    if not token:
+        return {"status": "link_only", "pin": url}
+    try:
+        response = httpx.get("https://api.pinterest.com/v5/pins/" + pin_id,
+                             headers={"Authorization": "Bearer " + token}, timeout=15)
+        if response.is_success:
+            return dict(normalize(response.json()), status="ok")
+        return {"status": "api_error", "http": response.status_code, "pin": url}
+    except (ValueError, AttributeError, TypeError, httpx.HTTPError):
+        return {"status": "api_error", "pin": url}
+
+
+@mcp.tool()
+def layout_map(source: str, grid: int = 3) -> dict[str, object]:
+    """Rank grid cells by grayscale variation. Low variation is a candidate for copy, not semantic whitespace."""
+    from PIL import ImageStat
+    rgb, w, h = load_rgb(source)
+    if not 2 <= grid <= min(6, *rgb.size):
+        raise ValueError("Use a grid from 2 to 6 that fits the image.")
+    gray = rgb.convert("L")
+    cells = []
+    for y in range(grid):
+        for x in range(grid):
+            box = (x * gray.width // grid, y * gray.height // grid,
+                   (x+1) * gray.width // grid, (y+1) * gray.height // grid)
+            values = ImageStat.Stat(gray.crop(box))
+            cells.append({"row": y + 1, "column": x + 1, "mean_gray": round(values.mean[0], 2),
+                          "variation": round(values.stddev[0], 2)})
+    return {"width": w, "height": h, "grid": grid, "origin": "top left, one based",
+            "quiet_first": sorted(cells, key=lambda c: c["variation"])}
+
+
+@mcp.tool(structured_output=False)
+def compare_references(sources: list[str]) -> list:
+    """Build a numbered contact sheet of 2–6 images with palettes and possible visual duplicates."""
+    from PIL import ImageDraw
+    if not 2 <= len(sources) <= 6:
+        raise ValueError("Supply 2–6 images.")
+    sheet = Raster.new("RGB", (640, 265 * ((len(sources)+1)//2)), "#F3F1EC")
+    draw = ImageDraw.Draw(sheet)
+    hashes, reports, matches = [], [], []
+    for i, source in enumerate(sources):
+        rgb, w, h = load_rgb(source)
+        gray = rgb.convert("L").resize((9, 8))
+        signature = sum(int(gray.getpixel((x, y)) > gray.getpixel((x+1, y))) << (8*y+x)
+                        for y in range(8) for x in range(8))
+        for j, other in enumerate(hashes):
+            distance = (signature ^ other).bit_count()
+            if distance <= 5:
+                matches.append({"pair": [j+1, i+1], "dhash_distance": distance})
+        hashes.append(signature)
+        x, y = 320*(i%2), 265*(i//2)
+        thumb = ImageOps.contain(rgb, (296, 204))
+        sheet.paste(thumb, (x+(320-thumb.width)//2, y+10+(204-thumb.height)//2))
+        report = json.loads(describe(rgb, w, h, source, 5)[0])
+        reports.append(report)
+        draw.text((x+12, y+225), f"{i+1:02}", fill="black", font_size=16)
+        for k, swatch in enumerate(report["palette"]):
+            draw.rectangle((x+45+51*k, y+226, x+94+51*k, y+244), fill=swatch["hex"])
+    output = io.BytesIO()
+    sheet.save(output, "JPEG", quality=90)
+    return [json.dumps({"references": reports, "review_pairs": matches}),
+            Image(data=output.getvalue(), format="jpeg")]
+
+
+@mcp.tool()
+def audit_palette(colors: list[str]) -> dict[str, object]:
+    """Rank all distinct pairs by contrast with AA text checks. Accept 2–12 opaque HEX colours."""
+    from itertools import combinations
+    unique = list(dict.fromkeys(c.upper() for c in colors))
+    if not 2 <= len(unique) <= 12:
+        raise ValueError("Supply 2–12 distinct colours.")
+    pairs = [dict(a=a, b=b, **check_contrast(a, b)) for a, b in combinations(unique, 2)]
+    return {"pairs": sorted(pairs, key=lambda p: -p["ratio"]),
+            "normal_passes": sum(p["normal_text_AA"] for p in pairs)}
+
+
+@mcp.tool()
+def export_tokens(surface: str, ink: str, accent: str, on_accent: str) -> dict[str, object]:
+    """Generate CSS and JSON tokens. Flag failures for normal text on surface and accent."""
+    roles = {"surface": surface, "ink": ink, "accent": accent, "on-accent": on_accent}
+    checks = {"body": check_contrast(ink, surface), "button": check_contrast(on_accent, accent),
+              "accent_on_surface": check_contrast(accent, surface)}
+    css = ":root {\n" + "".join(f"  --{key}: {value};\n" for key, value in roles.items()) + "}"
+    return {"css": css, "tokens": roles, "contrast": checks,
+            "avoid_normal_text": [k for k, v in checks.items() if not v["normal_text_AA"]]}
+
+
+@mcp.tool()
+def design_skill(name: str = "") -> dict[str, object]:
+    """List bundled design skills or retrieve detailed instructions by exact name."""
+    from playbooks import GUIDES
+    if not name:
+        return {"skills": {k: v.split("description: ", 1)[1].splitlines()[0] for k, v in GUIDES.items()}}
+    if name not in GUIDES:
+        raise ValueError("Call design_skill with no name to list choices.")
+    return {"name": name, "instructions": GUIDES[name]}
+
+
+@mcp.prompt()
+def reference_brief(project: str) -> str:
+    """Guide an agent from project constraints to an attributed, testable design spec."""
+    return (f"Brief: {project}\nRead design_skill('pinterest-references'). Plan queries, "
+            "report search scope, compare permitted images and distinguish measurements from proposals. "
+            "Consult specialist skills as needed. Return evidence, tokens, layout and unresolved risks.")
+
+
 def main():
-    mcp.run(transport="stdio")
+    import argparse
+    parser = argparse.ArgumentParser(description="PinLens • default transport is MCP stdio")
+    parser.add_argument("--version", action="version", version="PinLens 1.0.0")
+    parser.add_argument("--doctor", action="store_true", help="Check local configuration offline")
+    parser.add_argument("--skills", action="store_true", help="List skill names")
+    args = parser.parse_args()
+    if args.doctor:
+        root = os.getenv("PINLENS_IMAGE_DIR")
+        print(json.dumps({"version": "1.0.0", "skills": len(design_skill()["skills"]),
+                          "search": "token present, unverified" if os.getenv("PINTEREST_ACCESS_TOKEN") else "link_only",
+                          "image_dir_ready": bool(root and Path(root).is_dir())}, indent=2))
+    elif args.skills:
+        print("\n".join(design_skill()["skills"]))
+    else:
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":

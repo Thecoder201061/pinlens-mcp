@@ -22,3 +22,17 @@ description: Find Pinterest design references, inspect colour and visual hierarc
 - Validation checklist and unresolved permissions.
 
 Example adaptation, hypothetical — a tall headline balances a low subject. For a 1080 × 1350 event poster, set the title in the top left across four of six columns, leave 72 px outer margins and place original photography along the bottom edge. Check that the date survives a phone-size preview.
+
+## Search protocol
+
+Write the decision that each search must support. Replace broad praise with visible properties. Translate "luxury" into two testable routes such as a wide serif with generous margins and an uncoated embossed surface. For a technical feel, compare modular grids against instrument markings. For a regional audience add the local script and a relevant craft term only when appropriate. Avoid using confidential product names or unreleased copy.
+
+Call plan_search with short phrases. Separate a category query, a technique query and an outside-category analogy. For a sports shoe try "running campaign poster", "condensed italic numerals" and "track lane markings aerial". On the next pass hold the category fixed and change the technique. Note which query actually surfaced useful material. If the feed repeats itself, change the medium. If results are sparse, remove the most specific term. A real search may contradict the initial direction.
+
+When search_pins returns ok, retain the query, country, scope and bookmark together. Use that cursor only with the same search. On 401 report that the token needs attention. On 403 explain the scope restriction. On 429 stop and defer further requests. An empty successful result warrants a broader query. A link_only status warrants a handoff to permitted browser or web search. Never fabricate a Pin or source. Use get_pin only for an accessible numeric ID.
+
+## Specialist handoff
+
+Call design_skill by exact name when the corresponding decision is open. Use board-curation to choose between directions, layout-reconstruction for responsive geometry, palette-engineering for accessible tokens, type-direction for multilingual hierarchy and product-art-direction for camera and lighting tests. Carry the same reference IDs through the work. Resolve conflicting recommendations in favour of the brief and actual legibility.
+
+A complete answer distinguishes what was searched, what was seen, what the tools measured and what the agent recommends. If the board lacks strong evidence in one area, name that gap and specify the next most informative query. Close with a small prototype test using the real content.

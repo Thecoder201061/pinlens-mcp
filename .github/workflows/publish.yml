@@ -1,0 +1,63 @@
+name: PinLens release and official MCP Registry
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['server.json', '.github/workflows/publish.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'Thecoder201061/pinlens-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python bundle.py
+          git diff --exit-code -- playbooks.py server.json
+          python -m pip install .
+          pinlens --doctor
+          python -m unittest -v
+      - name: Release the verified bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version server.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            mkdir existing
+            gh release download "$tag" -p pinlens.mcpb -D existing
+            cmp existing/pinlens.mcpb pinlens.mcpb
+          else
+            gh release create "$tag" pinlens.mcpb server.json --target "$GITHUB_SHA" --title "PinLens MCP $tag" --notes "Ten MCP tools and six design skills. Install with uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@$tag or use the UV bundle in a compatible host. Pinterest API search requires appropriate credentials."
+          fi
+  registry:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+      - name: Verify and run the official publisher
+        run: |
+          set -euo pipefail
+          version=v1.8.28
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$version"
+          for file in "$archive" "$archive.sigstore.json"; do
+            curl -fsSL --retry 3 -o "$file" "$base/$file"
+          done
+          cosign verify-blob --bundle "$archive.sigstore.json" --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$version" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

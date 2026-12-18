@@ -64,7 +64,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 4)
+                self.assertEqual(len((await client.list_tools()).tools), 10)
                 plan = await client.call_tool("plan_search", dict(subject="tea", format="box", style="ink"))
                 self.assertFalse(plan.isError)
                 search = await client.call_tool("search_pins", {"query": "tea"})
@@ -76,3 +76,30 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                                  {"hex": "#000000", "percent": 75})
                 pair = await client.call_tool("check_contrast", dict(foreground="#000000", background="#FFFFFF"))
                 self.assertEqual(pair.structuredContent["ratio"], 21)
+
+
+class Studio(unittest.TestCase):
+    def test_tools(self):
+        self.assertEqual(len(p.design_skill()["skills"]), 6)
+        for name in p.design_skill()["skills"]:
+            self.assertIn("name: " + name, p.design_skill(name)["instructions"])
+        self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)
+        with self.assertRaises(ValueError):
+            p.export_tokens("#aaaaaa", "#111111", "red", "#aaaaaa")
+        self.assertIn("button", p.export_tokens("#000000", "#ffffff", "#ffffff", "#eeeeee")["avoid_normal_text"])
+
+    def test_map_and_contact(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, PINLENS_IMAGE_DIR=folder):
+            im = Image.new("RGB", (120, 120), "black")
+            im.paste("white", (0, 0, 20, 20))
+            im.save(Path(folder) / "a.png")
+            self.assertGreater(p.layout_map("a.png")["quiet_first"][-1]["variation"], 0)
+            meta, sheet = p.compare_references(["a.png", "a.png"])
+            self.assertEqual(json.loads(meta)["review_pairs"][0]["dhash_distance"], 0)
+            self.assertTrue(sheet.data.startswith(b"\xff\xd8"))
+
+    @patch.dict(os.environ, PINTEREST_ACCESS_TOKEN="")
+    def test_pin_link(self):
+        self.assertEqual(p.get_pin("12")["status"], "link_only")
+        with self.assertRaises(ValueError):
+            p.get_pin("../")
