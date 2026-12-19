@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['discovery.py', 'check_sources.py', '.github/workflows/discovery.yml']
+    paths: ['check_moodboard.py', 'discovery.py', 'check_sources.py', '.github/workflows/discovery.yml']
 permissions:
   contents: read
 jobs:
@@ -16,5 +16,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install httpx Pillow
+      - run: python -m pip install git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0
       - run: python check_sources.py
+      - run: python check_moodboard.py
