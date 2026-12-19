@@ -1,9 +1,11 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pinlens-mcp"
+license = "MIT"
+license-files = ["LICENSE"]
 version = "2.1.0"
 requires-python = ">=3.11"
 dependencies = ["mcp>=1.29,<2", "httpx>=0.28,<1", "Pillow>=12.2,<14", "PyYAML>=6,<7", "pydantic>=2.11,<3"]
@@ -15,7 +17,7 @@ pinlens = "pinlens:main"
 pinlens-setup = "setup_pinlens:main"
 
 [tool.setuptools]
-py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna"]
+py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna", "local_vision"]
 
 [project.urls]
 Homepage = "https://thecoder201061.github.io/pinlens-mcp/"

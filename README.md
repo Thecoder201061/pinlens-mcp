@@ -2,7 +2,7 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#six-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#eight-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
@@ -123,11 +123,17 @@ The website shows an original poster study. The capture workflow measures the re
 
 ## Design DNA preview
 
-These two new tools and the eighth skill require this source checkout. The v2.0.0 downloads above predate them. Run `python -m pip install .` then `python -m examples.build_design` from the repository root. Open the printed file URL to see a poster study translated into a workshop page. The same folder contains the reference, measurements and proposed tokens.
+These three new tools and the eighth skill require this source checkout. The v2.0.0 downloads above predate them. Run `python -m pip install .` then `python -m examples.build_design` from the repository root. Open the printed file URL to see a poster study translated into a workshop page. The same folder contains the reference, measurements and proposed tokens.
 
 Read the [agent workflow](skills/design-dna/SKILL.md) or call `design_skill` with `{"name":"design-dna"}`. Follow the [runnable Python example](examples/build_design.py) to pass the structured extraction into the blueprint tool. Labels and boxes come from the caller. Font identity and audience reactions require independent evidence.
 
-## Fifteen MCP tools
+### Automatic regions and optional local OCR
+
+Call `suggest_regions` with `{"source":"poster.png"}` for a numbered overlay and normalized boxes. For local files set `PINLENS_IMAGE_DIR` on the server first. No model download, subscription or API key is required for local analysis.
+
+For text recognition install the optional Tesseract executable and language data on the server, make it available on PATH and check `tesseract --list-langs`. Use `{"source":"poster.png","ocr":true,"language":"eng"}`. OCR runs locally. Your MCP client receives recognized text and the preview. Blue boxes mark candidate blocks on simple backgrounds. Red boxes mark detected lines. Review the [handoff instructions](skills/design-dna/SKILL.md) before sending annotations to the extractor. Complex scenes can yield incomplete regions. Font names remain unknown.
+
+## Sixteen MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
@@ -143,6 +149,7 @@ Read the [agent workflow](skills/design-dna/SKILL.md) or call `design_skill` wit
 | `check_contrast` | Two opaque sRGB HEX values | Contrast ratio and AA text checks |
 | `audit_palette` | 2–12 distinct colours | Every pair ranked by contrast |
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
+| `suggest_regions` | Flat layouts and optional local OCR | Numbered preview, normalized blocks, text and hierarchy hints |
 | `extract_design_dna` | Image and optional labelled boxes | Colour shares, tonal zones, alignments, gaps and text proportions |
 | `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
@@ -177,3 +184,7 @@ From a checkout, install in a virtual environment with `python -m pip install .`
 Edit skill sources under `skills/`, then run `python bundle.py` to regenerate the embedded guides, local MCP bundle and registry checksum. Published release assets are versioned. See [the release workflow](.github/workflows/publish.yml) and [browser capture workflow](.github/workflows/demo.yml).
 
 Official MCP Registry ID is `io.github.Thecoder201061/pinlens-mcp`. PinLens is independent of Pinterest.
+
+## License
+
+PinLens code and documentation are available under the [MIT License](LICENSE). Third-party reference images, fonts, services and dependencies retain their own terms.

@@ -64,7 +64,10 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 15)
+                self.assertEqual(len((await client.list_tools()).tools), 16)
+                auto = await client.call_tool("suggest_regions", {"source": "sample.png"})
+                self.assertEqual(auto.content[1].type, "image")
+                self.assertEqual(json.loads(auto.content[0].text)["ocr"]["status"], "off")
                 dna = await client.call_tool("extract_design_dna", {"source": "sample.png", "regions": [{"label": "A", "role": "headline", "box": [0, 0, .5, .5]}]})
                 self.assertFalse(dna.isError)
                 plan_dna = await client.call_tool("build_design_blueprint", {"dna": dna.structuredContent})
