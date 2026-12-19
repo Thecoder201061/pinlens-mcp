@@ -22,6 +22,11 @@ jobs:
           python -m pip install uv
           uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1
           "$HOME/.local/bin/pinlens" --doctor
+          export HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --client claude --client qwen --client goose --client codex --client opencode
+          test -s "$HOME/.qwen/settings.json"
+          grep -q "uvx" "$HOME/.codex/config.toml"
       - name: Capture actual browser views and check page widths
         run: |
           python -m pip install . playwright
@@ -67,7 +72,7 @@ jobs:
                   if response.ok and page.locator(".terminal code").count():
                       command = page.locator(".terminal code").inner_text()
                       print("Found install command", command)
-                      if command in Path("docs/index.html").read_text():
+                      if command in Path("docs/index.html").read_text() and page.locator("#install a.cta").count() == 4:
                           break
                   time.sleep(10)
               else:

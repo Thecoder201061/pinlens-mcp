@@ -6,7 +6,48 @@
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
-## One-line install
+## Automatic setup for five clients
+
+Close your coding clients so they cannot save stale settings over the update. Choose a build, extract ZIP files, then run PinLens once. The installer includes the MCP server. No Python, Git, API key or JSON editing is needed for local tools.
+
+[Windows x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-windows-x64.exe) · [Mac Apple silicon](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-macos-arm64.zip) · [Mac Intel](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-macos-x64.zip) · [Linux x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-linux-x64.zip) · [SHA-256 checksums](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/SHA256SUMS.txt)
+
+The desktop builds are unsigned. Your OS may request confirmation or block launch. You can use the terminal setup below if you prefer. Linux file managers may require launching the extracted executable from a terminal.
+
+### One command with uv and Git
+
+```sh
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup
+```
+
+This registers the versioned PinLens server through uvx. Keep uv and Git available. Reopen the configured clients and approve any client trust prompts. Ask the agent to call `design_skill` with no arguments. You should see six guides.
+
+### What changes
+
+The installer checks for a user configuration file or the client command on PATH. It adds one user-level entry named `pinlens` per detected client. It never searches project directories for configuration files. A stale profile can still be detected. Pass `--dry-run` for a preview or repeat `--client` to choose specific clients, including profiles that do not exist yet.
+
+```sh
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --dry-run
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --client claude --client codex
+```
+
+| Client | Flag | Default user file | Entry |
+|---|---|---|---|
+| OpenCode | opencode | `~/.config/opencode/opencode.json` or existing `opencode.jsonc` | `mcp.pinlens` |
+| Claude Code | claude | `~/.claude.json` | `mcpServers.pinlens` |
+| OpenAI Codex | codex | `~/.codex/config.toml` | `mcp_servers.pinlens` |
+| Qwen Code | qwen | `~/.qwen/settings.json` | `mcpServers.pinlens` |
+| Goose | goose | `~/.config/goose/config.yaml` or `%APPDATA%\Block\goose\config\config.yaml` on Windows | `extensions.pinlens` |
+
+The installer respects absolute OPENCODE_CONFIG, XDG_CONFIG_HOME, CLAUDE_CONFIG_DIR and CODEX_HOME overrides where applicable. If both OpenCode files exist, it targets the JSONC file. The native installer copies itself into a version-specific folder under `~/.pinlens/` and starts that copy with `--serve`. Keep that folder while clients use it. No administrator access is required.
+
+### Recovery and privacy
+
+Existing settings are backed up beside the original as `<filename>.pinlens-<random>.bak`. Backups can contain secrets. Keep them private. Identical entries are skipped. Conflicting entries, symlinked files, malformed settings and unsupported structures are left alone. A failure in one profile does not roll back the other profiles. Check the per-client results.
+
+To remove PinLens, close the client and remove only the entry in the table. Alternatively, restore its backup if you have made no other changes since setup. Once all clients are disconnected you can delete the installer copy under `~/.pinlens/`. The installer does not configure Pinterest credentials or give agents access to a local image directory.
+
+## Install the server only
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git on your PATH, run the following command in a terminal.
 
