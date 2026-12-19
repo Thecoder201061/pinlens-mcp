@@ -6,6 +6,28 @@
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
+## Install in all detected clients · Studio preview
+
+Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if needed, then run this single line in PowerShell, macOS Terminal or a Linux shell.
+
+```sh
+uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna python -I -m setup_pinlens
+```
+
+Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has nine guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
+
+Append `--dry-run` to preview paths without writing client settings. Use `--client codex --client cursor` for a subset. Rerun after installing a new client. The command checks user profiles and known executable names on PATH. Old profile folders can still be detected. Each successful edit of an existing file creates a private adjacent backup. Keep backups private because settings can contain credentials. A conflicting PinLens entry or invalid configuration is skipped and reported. Other clients continue. A nonzero exit can indicate partial success. To undo, remove the pinlens entry or restore the printed backup if the file has not changed since.
+
+| Detected targets | Registration |
+|---|---|
+| Claude Code, Qwen Code, Cursor, Gemini CLI, Kiro, Antigravity, Windsurf, Devin, Claude Desktop | User JSON under `mcpServers` |
+| GitHub Copilot CLI | Local tools in `mcp-config.json` |
+| OpenCode, Codex, Goose, Zed | Native `mcp`, `mcp_servers`, `extensions` or `context_servers` |
+| VS Code, VS Code Insiders, VSCodium | User `mcp.json` under `servers`, plus existing named-profile MCP files |
+| Cline, Roo Code, Kilo Code | Existing extension settings folders under those editors, Cursor or Windsurf |
+
+This is best-effort detection of 20 supported targets. It does not crawl project folders, install missing agents or change approval policies. Custom, portable, remote, WSL and managed profiles may need separate setup. Extension detection requires an initialized settings folder. When the VCS installation records its Git revision, generated commands pin that revision. Otherwise the preview branch is used. Run setup again to update. The downloadable v2.0.0 installers below support only the original five clients.
+
 ## PinLens Studio · preview
 
 Watch several connected agents research the same brief on a local, pannable canvas. The viewer shows reported activity, thumbnails, citations, colour studies and creative alternatives. It does not launch external AI models or read client conversations. The stable v2.0.0 installer predates Studio.
@@ -18,7 +40,7 @@ uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-
 
 Open the private 127.0.0.1 link printed in your terminal. Keep the command running. Drag the background to pan, scroll or use + and − to zoom, drag cards to rearrange, and click a card or activity entry for details. Fit frames the board. Arrange resets positions. Use Ctrl+C to stop. Omit `--demo` when reopening a study or starting an empty board. Add `--port 0` if 8765 is busy.
 
-### Connect multiple clients
+### Optional manual configuration for multiple clients
 
 Use the same preview build for every MCP client on this machine. The viewer runs separately. The MCP server command is `uvx` with arguments `["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]`. Use your client's existing MCP settings, replacing its old PinLens entry if necessary. Do not add the viewer flags to stdio.
 
@@ -79,7 +101,7 @@ These tools send your query to the chosen collections. Use public terms only. Fo
 
 **Upgrading from v1** — Rerun the same installation method. Exact previous installer commands can be upgraded after backup. Modified entries are preserved. If you change methods, remove the old PinLens entry after backing up your settings, then run setup again.
 
-## Automatic setup for five clients
+## Older v2.0.0 setup for five clients
 
 Close your coding clients so they cannot save stale settings over the update. Choose a build, extract ZIP files, then run PinLens once. The installer includes the MCP server. No Python, Git, API key or JSON editing is needed for local tools.
 
