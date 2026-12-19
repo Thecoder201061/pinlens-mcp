@@ -34,12 +34,27 @@ jobs:
           git add docs/sample.js docs/preview.png docs/demo.gif
           git diff --cached --quiet && exit 0
           git commit -m "Refresh measured example, screenshot and interactive demo GIF"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install chromium
       - name: Smoke test the public GitHub Pages site
         timeout-minutes: 5
         run: |
           python - <<'PY'
-          import time
+          import time, os
           from pathlib import Path
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
@@ -47,9 +62,11 @@ jobs:
               page = browser.new_page(viewport={"width":390,"height":844})
               url = "https://thecoder201061.github.io/pinlens-mcp/"
               for attempt in range(12):
-                  response = page.goto(url, wait_until="domcontentloaded")
+                  response = page.goto(url + "?build=" + os.environ["GITHUB_SHA"] + "&attempt=" + str(attempt), wait_until="domcontentloaded")
+                  print("Page status", response.status, page.title())
                   if response.ok and page.locator(".terminal code").count():
                       command = page.locator(".terminal code").inner_text()
+                      print("Found install command", command)
                       if command in Path("docs/index.html").read_text():
                           break
                   time.sleep(10)
