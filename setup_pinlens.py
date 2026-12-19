@@ -211,8 +211,9 @@ def main():
 
 
 if __name__ == "__main__":
+    interactive = len(sys.argv) == 1 and getattr(sys, "frozen", False) and sys.stdin.isatty()
     status = main()
-    if not sys.argv[1:] and getattr(sys, "frozen", False) and sys.stdin.isatty():
+    if interactive:
         try:
             input("Press Enter to close.")
         except EOFError:

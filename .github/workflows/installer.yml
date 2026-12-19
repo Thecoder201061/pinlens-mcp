@@ -37,7 +37,7 @@ jobs:
             cp dist/PinLens.exe "packages/$name.exe"
           else
             python verify_setup.py dist/PinLens
-            mv dist/PinLens "dist/PinLens${{ matrix.ext }}"
+            if [[ "$RUNNER_OS" == macOS ]]; then mv dist/PinLens "dist/PinLens${{ matrix.ext }}"; fi
             zip -j "packages/$name.zip" "dist/PinLens${{ matrix.ext }}"
           fi
       - uses: actions/upload-artifact@v4
