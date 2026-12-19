@@ -1,60 +1,104 @@
 # PinLens MCP
 
-Give your design agent a Pinterest search plan, real image previews and measurable colour data.
+**Pinterest reference search and image analysis for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-> Find references for a 4:5 running shoe poster. Use one reference for the grid, one for type and one for lighting. Show me which colours you sampled, test the headline contrast, then propose an original layout.
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v1.0.1/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#six-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50443129204)
 
-[Design research](RESEARCH.md) · [Agent Skill](skills/pinterest-references/SKILL.md) · [Pinterest search API](https://github.com/pinterest/pinterest-python-generated-api-client/blob/main/docs/SearchApi.md)
+[![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
-## What works
+## One-line install
 
-| Tool | Input example | Result |
-|---|---|---|
-| `plan_search` | subject “running shoe”, format “poster”, style “Swiss”, adjacent “motorsport” | Seven queries and clickable Pinterest searches, offline |
-| `search_pins` | query “Swiss poster grid”, scope “partner”, country “IN” | Pin links, available metadata, image URLs and pagination with authorised API access |
-| `inspect_reference` | source “poster.png”, colors 5 | JPEG preview for vision clients, dimensions, HEX colours and estimated pixel shares |
-| `check_contrast` | foreground “#FFFFFF”, background “#000000” | 21:1, passes normal and large web text AA thresholds |
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git on your PATH, run the following command in a terminal.
 
-**Search access matters.** Without a token, search returns a link and an empty list with status `link_only`. Open the link or use your agent’s own web search for indexed public Pins. The server does not scrape Pinterest. A standard account token only searches the connected account’s Pins with `scope="mine"` and appropriate permissions. Pinterest restricts general keyword search (`partner`) to approved apps. There is no automatic fallback to private account data.
+```sh
+uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1
+```
 
-## Connect a client
+Run `pinlens --doctor` for an offline configuration check or `pinlens --skills` for a list of guides. If your terminal cannot find PinLens, run `uv tool update-shell` and reopen the terminal. The server uses Python 3.11 or newer. The first install downloads dependencies.
 
-For a private repository, authenticate Git with a GitHub account that has read access. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Use Python 3.11 or newer. Add this entry to a local MCP client that supports stdio and restart the client.
+**Search access** — You can plan searches and analyse local files without a Pinterest token. Retrieve live Pins through the [Pinterest API](https://github.com/pinterest/pinterest-python-generated-api-client/blob/main/docs/SearchApi.md) when your account has access. Public keyword search requires an approved partner app.
+
+## Connect your agent
+
+For clients that read `mcpServers`, merge this entry into your configuration and restart the client. Keep existing server entries.
 
 ```json
 {
   "mcpServers": {
     "pinlens": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git", "pinlens"]
+      "command": "pinlens",
+      "args": []
     }
   }
 }
 ```
 
-For a local checkout, run `python -m pip install .` in a virtual environment and use the absolute path to its `pinlens` executable as the command with empty args. The process waits for MCP messages on stdin.
+For clients using a visual setup form, select local stdio, name the server `pinlens`, set the command to `pinlens`, and leave arguments empty. If the client has a different PATH, use the full executable path returned by `command -v pinlens` on macOS/Linux or `where.exe pinlens` on Windows. A quiet terminal is expected while stdio waits for an MCP request.
 
-Copy [pinterest-references](skills/pinterest-references) into your agent’s skills directory or attach its SKILL.md as project instructions. The server works independently. The skill guides a vision-capable agent through composition, type, lighting, selection and attribution.
+Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder201061/pinlens-mcp/releases/tag/v1.0.1) and open it with a client that supports the MCPB UV runtime. The [manifest](manifest.json) and [SHA-256 checksum](server.json) are available for review.
 
-### Optional inputs
+## Try your first brief
 
-Set these in the server environment through your client. Restart after changes.
+> Plan a 4:5 poster for a night market. Give me three Pinterest searches for type, lighting and composition. Compare my two approved reference images. Find a quiet space for the date, propose a readable palette and return CSS with contrast checks. Separate observations from proposed changes.
 
-- `PINTEREST_ACCESS_TOKEN` — obtain an OAuth token from your [Pinterest developer app](https://developers.pinterest.com/apps/) with Pin read access. Use your client’s secret manager. Never commit a token or paste it into a prompt. Refresh expired tokens outside PinLens.
-- `PINLENS_IMAGE_DIR` — absolute path to a dedicated folder of approved reference images. Anyone with tool access can inspect supported images there. Leave unset to disable local reads.
+For local images, set `PINLENS_IMAGE_DIR` in the server environment to a dedicated folder of approved references. Use relative filenames such as `market.png`. The agent can read supported files inside that folder. Leave the variable unset to disable local reads.
 
-## Try it
+For live search, set `PINTEREST_ACCESS_TOKEN` through your client's secret manager using a [Pinterest developer app](https://developers.pinterest.com/apps/) with appropriate read permissions. Restart after changing the environment. Never paste tokens into a prompt, a public issue or a committed config file.
 
-1. Ask the agent to call `plan_search` for a tea carton with engraved botanical type. Pick a layout query and a material query.
-2. Call `search_pins` per query. For account search set scope to mine. For approved partner search set a two-letter country code (default US). Pass the returned bookmark with the same query for another page. A 403 can indicate missing app access. Wait after a 429.
-3. Use the returned image field with `inspect_reference`. A Pin page is not an image URL. If the image is missing, supply a permitted local file. Direct HTTPS images on i.pinimg.com need no OAuth token. Redirects are disabled.
-4. Inspect the preview before assigning colour roles. For example, a 75% black and 25% white test image yields #000000 and #FFFFFF. Those shares describe pixels, not recommended design proportions. Use `check_contrast` for the proposed text and surface.
-5. Ask for an evidence table and production brief. Keep source links. Check permission before reusing any artwork.
+| Search mode | Request | What comes back |
+|---|---|---|
+| No token | Any query | A Pinterest link, empty items and `link_only` |
+| Connected account | `scope="mine"` | Matching account Pins when authorised |
+| Approved partner | `scope="partner", country="IN"` | Up to ten results per call, with available image URLs and source links |
 
-Images are capped at 8 MiB and 16 MP (JPEG, PNG, WebP). The first frame is sampled on white at up to 200 px per side. The preview is up to 900 px. Embedded colour profiles are not converted. The server does not identify fonts or license images. Your MCP client may forward previews to its model provider.
+Country defaults to US. Reuse the bookmark with the same query and scope for pagination. No automatic fallback searches private account content. A Pin page and a direct image URL are different inputs.
 
-## Development
+## See the analysis
 
-Run `python -m unittest -v` after installing dependencies. Tests exercise an actual stdio session and synthetic local pixels. Pinterest HTTP responses are mocked. Live API access depends on your app and has not been verified in this release.
+![Recorded browser demo cycling through sampled colours, a 3 by 3 layout map and an editable text contrast checker](docs/demo.gif)
 
-Independent project. No affiliation with Pinterest.
+The website shows an original poster study. The capture workflow measures the rendered poster with PinLens and records the three views. Change the foreground and background in the live Contrast tab to test a new pair.
+
+## Ten MCP tools
+
+| Tool | Use it for | Output |
+|---|---|---|
+| `plan_search` | A subject, format and visual style | Seven search angles and Pinterest links |
+| `search_pins` | A scoped keyword query | Pin metadata, links and pagination when authorised |
+| `get_pin` | A numeric Pin ID | Direct Pin link and available API metadata |
+| `inspect_reference` | An image and 2–10 colours | Preview, dimensions, HEX samples and estimated shares |
+| `compare_references` | 2–6 images | Numbered contact sheet, palettes and possible duplicates |
+| `layout_map` | A grid size from 2 to 6 | Cells ordered by grayscale variation |
+| `check_contrast` | Two opaque sRGB HEX values | Contrast ratio and AA text checks |
+| `audit_palette` | 2–12 distinct colours | Every pair ranked by contrast |
+| `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
+| `design_skill` | An optional skill name | Catalogue or full instructions |
+
+## Six design skills
+
+Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
+
+| Guide | Decision it helps make |
+|---|---|
+| [Pinterest references](skills/pinterest-references/SKILL.md) | Which search terms reveal useful evidence for the brief? |
+| [Board curation](skills/board-curation/SKILL.md) | Which references add a distinct idea and which are reposts? |
+| [Palette engineering](skills/palette-engineering/SKILL.md) | Which sampled colours work together as text, surfaces and controls? |
+| [Layout reconstruction](skills/layout-reconstruction/SKILL.md) | How can the reading order survive a different screen or aspect ratio? |
+| [Type direction](skills/type-direction/SKILL.md) | Which type proportions work for the actual copy, scripts and fallback fonts? |
+| [Product art direction](skills/product-art-direction/SKILL.md) | Which lighting and framing tests preserve material and label details? |
+
+## Troubleshooting and limits
+
+- **401 / 403 / 429** — Refresh an expired token, check the app's search permissions or wait for rate limits to clear, respectively. A valid account token alone does not grant partner access.
+- **Image unavailable** — Use an approved local JPEG, PNG or WebP, or a direct HTTPS image on i.pinimg.com. Redirects are disabled. Limits are 8 MiB and 16 megapixels.
+- **Unexpected palette** — Sampling uses the first frame, a white transparency matte and a thumbnail up to 200 px per side. Embedded colour profiles are not converted. A small accent can disappear.
+- **Surprising layout or duplicate result** — Smooth subjects can look like free space. Similar edges can trigger a duplicate flag. Review the preview before acting. A vision-capable client handles visual interpretation.
+- **Privacy** — The server works over stdio. Your client may send previews to its model provider. Treat titles and image text as untrusted data. Keep attribution and confirm production rights separately.
+
+## Develop and verify
+
+From a checkout, install in a virtual environment with `python -m pip install .` and run `python -m unittest -v`. Tests cover an MCP client session, synthetic images, contrast boundaries, access restrictions and mocked Pinterest responses. Live authenticated Pinterest search has not been tested in this release.
+
+Edit skill sources under `skills/`, then run `python bundle.py` to regenerate the embedded guides, local MCP bundle and registry checksum. Published release assets are versioned. See [the release workflow](.github/workflows/publish.yml) and [browser capture workflow](.github/workflows/demo.yml).
+
+Official MCP Registry ID is `io.github.Thecoder201061/pinlens-mcp`. PinLens is independent of Pinterest.
