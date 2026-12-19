@@ -20,18 +20,18 @@ def tidy(value):
 
 
 def fetch(url, params):
-    response = httpx.get(url, params=params, headers=HEADERS, timeout=12)
+    response = httpx.get(url, params=params, headers=HEADERS, timeout=20)
     response.raise_for_status()
     data = response.json()
     if "error" in data:
-        raise ValueError("Provider rejected the query")
+        raise ValueError(str(data["error"].get("code")))
     return data
 
 
 def commons(query, limit):
     data = fetch("https://commons.wikimedia.org/w/api.php", {
         "action": "query", "format": "json", "formatversion": 2,
-        "generator": "search", "gsrsearch": query + " filetype:bitmap",
+        "generator": "search", "gsrsearch": query,
         "gsrnamespace": 6, "gsrlimit": min(limit*2, 20), "prop": "imageinfo",
         "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 800,
         "iiextmetadatafilter": "Artist|LicenseShortName|LicenseUrl"})

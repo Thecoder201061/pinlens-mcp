@@ -6,6 +6,7 @@ from discovery import discover, HEADERS
 
 result = discover("landscape", "both", 6)
 print(result["providers"], flush=True)
+failed = []
 for name in result["providers"]:
     for row in result["items"]:
         if row["provider"] != name:
@@ -17,4 +18,9 @@ for name in result["providers"]:
                 im.verify()
             break
     else:
-        raise RuntimeError(f"No usable {name} preview")
+        failed.append(name)
+if "commons" in failed:
+    from discovery import commons
+    print("Second attempt", len(list(commons("landscape", 4))))
+if failed:
+    raise RuntimeError(str(failed))
