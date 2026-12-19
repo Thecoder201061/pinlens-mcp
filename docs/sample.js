@@ -1,1 +1,1 @@
-const sample={palette:[]};
+const sample={"source": "orbit.png", "width": 255, "height": 318, "palette": [{"hex": "#F8EDCF", "percent": 33.69}, {"hex": "#22221C", "percent": 25.1}, {"hex": "#AF674E", "percent": 17.52}, {"hex": "#E8CE93", "percent": 11.76}, {"hex": "#FDF4D5", "percent": 7.56}, {"hex": "#F5EDD0", "percent": 4.37}], "method": "Approximate median cut, first frame, white matte, assumed sRGB.", "cell": {"row": 1, "column": 3, "mean_gray": 232.16, "variation": 23.51}};
