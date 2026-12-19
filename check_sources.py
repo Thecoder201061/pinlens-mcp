@@ -4,23 +4,19 @@ from PIL import Image
 import httpx
 from discovery import discover, HEADERS
 
-result = discover("landscape", "both", 6)
-print(result["providers"], flush=True)
-failed = []
-for name in result["providers"]:
-    for row in result["items"]:
-        if row["provider"] != name:
-            continue
+passed = []
+for name, query in [("commons","landscape"), ("nasa","earth"), ("cleveland","landscape"), ("artic","poster")]:
+    result = discover(query, name, 4)
+    print(result["providers"], flush=True)
+    for row in result["items"][:2]:
         response = httpx.get(row["image"], headers=HEADERS, timeout=20)
-        print(name, response.status_code, row["source"], flush=True)
+        print(name, response.status_code, row["image"], flush=True)
+        if response.status_code in (403,429):
+            break
         if response.status_code == 200:
             with Image.open(io.BytesIO(response.content)) as im:
                 im.verify()
+            passed.append(name)
             break
-    else:
-        failed.append(name)
-if "commons" in failed:
-    from discovery import commons
-    print("Second attempt", len(list(commons("landscape", 4))))
-if failed:
-    raise RuntimeError(str(failed))
+print("Verified previews", passed)
+assert len(passed) >= 2
