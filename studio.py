@@ -54,7 +54,10 @@ def add(board, agent, kind, title, detail="", source="", meta=None, image=None):
         data["busy"] = cells[-1]
         data["aspect"] = round(rgb.width/rgb.height, 3)
         buf = io.BytesIO()
-        rgb.save(buf, "JPEG", quality=84)
+        if kind == "revision":
+            rgb.save(buf, "PNG")
+        else:
+            rgb.save(buf, "JPEG", quality=84)
         preview = buf.getvalue()
     with database(board) as db:
         return db.execute("INSERT INTO cards VALUES(NULL,?,?,?,?,?,?,?,?)",
@@ -233,11 +236,32 @@ def seed_demo(board, contrast):
 
 
 def server(board, port=0):
+    from studio_review import archive, decide
     snapshot(board)
     token = secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
+
+        def do_POST(self):
+            if (self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}"
+                    or not secrets.compare_digest(self.headers.get("Authorization","").encode(),("Bearer "+token).encode())):
+                return self.send_error(403)
+            if self.path != "/review":
+                return self.send_error(404)
+            try:
+                size = int(self.headers.get("Content-Length","0"))
+                if not 0 < size <= 8192 or self.headers.get_content_type() != "application/json":
+                    raise ValueError()
+                req = json.loads(self.rfile.read(size))
+                if not isinstance(req,dict) or any(type(req[k]) is not int for k in ("target","expected")):
+                    raise ValueError()
+                result = decide(board,req["target"],req["status"],req["note"],req["expected"])
+            except FileExistsError:
+                return self.send_error(409)
+            except (ValueError,KeyError,TypeError,OverflowError,RecursionError):
+                return self.send_error(400)
+            self.reply(json.dumps(result).encode(),"application/json")
 
         def do_GET(self):
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
@@ -246,6 +270,11 @@ def server(board, port=0):
                 payload, mime = HTML.encode(), "text/html; charset=utf-8"
             elif not secrets.compare_digest(self.headers.get("Authorization","").encode(),("Bearer "+token).encode()):
                 return self.send_error(403)
+            elif match := re.fullmatch(r"/export/(\d{1,12})", self.path):
+                try:
+                    payload, mime = archive(board,int(match[1])), "application/zip"
+                except ValueError:
+                    return self.send_error(409)
             elif match := re.fullmatch(r"/feed/(\d{1,12})",self.path):
                 payload, mime = json.dumps(snapshot(board,int(match[1]))).encode(), "application/json"
             elif match := re.fullmatch(r"/image/(\d{1,12})",self.path):
@@ -253,9 +282,12 @@ def server(board, port=0):
                     row = db.execute("SELECT preview FROM cards WHERE id=?",(int(match[1]),)).fetchone()
                 if not row or not row[0]:
                     return self.send_error(404)
-                payload, mime = row[0], "image/jpeg"
+                payload, mime = row[0], "image/png" if row[0].startswith(b"\x89PNG") else "image/jpeg"
             else:
                 return self.send_error(404)
+            self.reply(payload,mime)
+
+        def reply(self,payload,mime):
             self.send_response(200)
             self.send_header("Content-Type",mime)
             self.send_header("Content-Length",str(len(payload)))

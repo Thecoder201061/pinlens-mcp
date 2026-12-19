@@ -25,6 +25,12 @@ nav button{border:0}#percent{width:50px;text-align:center;font-size:12px}#empty{
 h1{font:normal clamp(34px,5vw,70px)/1.04 Georgia;letter-spacing:-2px;margin:14px 0}#empty p{line-height:1.7;max-width:400px}
 #empty,article,aside{overflow-wrap:anywhere}#toggle{font-size:12px}body.closed aside{display:none}body.closed #stage{right:0}
 @media(max-width:800px){#stage{right:0}aside{max-width:88vw;box-shadow:-10px 0 50px #223d281c}header{padding:0 10px;gap:7px}strong{font-size:16px}#logo{display:none}#status{font-size:10px}}
+.review{border-top:1px solid #c7d2c9;padding:16px 0}.review textarea{margin-top:10px;border:1px solid #bdc8c3;border-radius:8px;min-height:72px;padding:9px;resize:vertical;width:100%;font:inherit}
+.review button{padding:10px 12px;text-align:center;background:#eef2ed;margin-top:6px;border-radius:8px}
+.review .primary{background:#155c47;color:white}.review button:hover{background:#d6eda9;color:#13261f}
+.compare{position:relative}.compare img{display:block}.compare img+img{position:absolute;top:0;left:0}aside input{width:100%;accent-color:#155c47}
+article[data-review=approved] footer{background:#cbf198;color:#13261f}
+article[data-review=changes_requested] footer{background:#ffd8bf;color:#452513}
 </style></head><body>
 <header><span id="logo">P</span><strong>PinLens</strong><span>/</span><span id="board">Studio</span><span id="status">Connecting</span><button id="toggle">Activity</button></header>
 <main id="stage"><div id="empty"><small>Research workspace</small><h1>Start with a question.</h1><p>Ask your connected agent to call studio_research or studio_post using the board name above. Drag cards to arrange them. Scroll to zoom and drag the background to pan.</p></div>
@@ -55,14 +61,79 @@ stage.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const {x,y,c,u,v}
 if(c){c.x=u+dx/z;c.y=v+dy/z;place(c)}else{tx=u+dx;ty=v+dy;view()}}
 stage.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;const {c,x,y}=drag;drag=null;if(c){save(c);if(Math.hypot(e.clientX-x,e.clientY-y)<5)inspect(c)}}
 stage.onpointercancel=()=>drag=null
+const reviews=new Map()
+function mark(target,status){
+ const item=cards.find(c=>c.id===target)
+ if(item){item.node.dataset.review=status;item.node.querySelector('footer').textContent=item.agent+' · '+status.replace('_',' ')}
+}
+function review(c,box){
+ const prev=reviews.get(c.id), expected=prev?.id||0
+ const status=prev?.meta.status||'pending'
+ const group=create('section',null,box);group.className='review'
+ create('small','Review #'+c.id+' / '+status.replace('_',' '),group)
+ if(prev?.detail)create('p',prev.detail,group)
+ if(status==='approved'){
+  const download=create('button','Download handoff ZIP ↓',group)
+  download.className='primary'
+  download.onclick=async()=>{
+   try{
+    const res=await get('/export/'+c.id),a=document.createElement('a')
+    a.href=URL.createObjectURL(await res.blob());a.download='pinlens-'+c.id+'.zip';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   }catch{msg.textContent='Export unavailable. Reopen the card to check approval.'}
+  }
+ }
+ const note=create('textarea',null,group);note.placeholder='Feedback for the next pass';note.maxLength=600
+ note.setAttribute('aria-label','Review notes')
+ const msg=create('p','',group);msg.setAttribute('role','status')
+ const actions=[['approved','Approve design'],['changes_requested','Request changes']]
+ if(status==='approved')actions.push(['withdrawn','Withdraw approval'])
+ for(const [value,label] of actions){
+  const button=create('button',label,group)
+  if(value==='approved')button.className='primary'
+  button.onclick=async()=>{
+   if(value==='changes_requested'&&!note.value.trim()){msg.textContent='Describe the change first.';return}
+   button.disabled=true
+   try{
+    const res=await fetch('/review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({target:c.id,expected,status:value,note:note.value})})
+    if(!res.ok){msg.textContent=res.status===409?'Another review arrived. Reopen this card.':'Review was not saved.';return}
+    const result=await res.json()
+    reviews.set(c.id,{id:result.id,meta:result,detail:note.value});mark(c.id,value)
+    if(group.isConnected)inspect(c)
+   }catch{msg.textContent='Disconnected. Reopen this card to verify.'}
+   finally{button.disabled=false}
+  }
+ }
+}
+function comparison(c,box){
+ const frame=create('div',null,box);frame.className='compare'
+ const old=create('img',null,frame),now=create('img',null,frame)
+ old.alt='Earlier version';now.alt='New version'
+ for(const [img,id] of [[old,c.meta.previous],[now,c.id]]){
+  get('/image/'+id).then(r=>r.blob()).then(blob=>{
+    const url=URL.createObjectURL(blob);img.onload=()=>URL.revokeObjectURL(url);img.src=url
+  }).catch(()=>img.alt='Preview unavailable')
+ }
+ const slider=create('input',null,box);slider.type='range';slider.value=50;slider.setAttribute('aria-label','Reveal new screenshot')
+ slider.oninput=()=>now.style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+ slider.oninput()
+ create('p','New on left · Earlier on right\n'+c.meta.diff.changed_percent+'% of sampled pixels changed. This measures difference, not quality.',box)
+}
 function inspect(c){document.body.classList.remove('closed');const box=el('detail');box.hidden=false;box.replaceChildren()
-create('small',c.agent+' / #'+c.id,box);create('h3',c.title,box);if(c.img&&c.img.src)create('img',null,box).src=c.img.src
+create('small',c.agent+' / #'+c.id,box);create('h3',c.title,box);if(c.meta.diff)comparison(c,box);else if(c.img&&c.img.src)create('img',null,box).src=c.img.src
 create('p',c.detail,box);if(c.meta.palette)create('p',c.meta.palette.map(s=>s.hex+' · '+s.percent+'%').join('\n'),box)
 if(c.meta.related)create('p','Related to #'+c.meta.related,box)
 if(c.source && /^https:\/\//i.test(c.source)){let a=create('a','Open source ↗',box);a.href=c.source;a.target='_blank';a.rel='noopener noreferrer'}
+if(c.kind==='direction'||c.kind==='revision')review(c,box)
 create('button','Close details',box).onclick=()=>box.hidden=true;box.parentElement.scrollTop=0}
 function add(c){const log=el('log'),b=create('button',c.title,log);log.prepend(b);create('span',c.agent+' · '+c.kind+' · '+new Date(c.at*1000).toLocaleTimeString(),b)
 b.onclick=()=>{if(c.node){z=1;tx=32-c.x;ty=32-c.y;view()}inspect(c)}
+if(c.kind==='review'){
+ const target=c.meta.related
+ if((reviews.get(target)?.id||0)<c.id){reviews.set(target,c);mark(target,c.meta.status)}
+ return
+}
 if(['progress','claim','done'].includes(c.kind)&&!c.image)return
 el('empty').hidden=true;let a=c.node=create('article',null,world);a.card=c;a.tabIndex=0;a.className=c.kind;a.onkeydown=e=>{if(e.key==='Enter')inspect(c)}
 arrange(c,cards.length);try{let pos=JSON.parse(localStorage.getItem(key+c.id));if(pos&&pos.every(Number.isFinite)){[c.x,c.y]=pos;place(c)}}catch{}

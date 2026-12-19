@@ -11,7 +11,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/pinlens.mcpb",
-      "fileSha256": "2413f09ddeb1ba1a771e4f9ed8593c149cd7e3cd475e2f2e073d6eaf1e599339",
+      "fileSha256": "2c15181c2cae624bd9a19b1b591339bccb448dc92b8153f63ebaa216a3c0f013",
       "transport": {
         "type": "stdio"
       }

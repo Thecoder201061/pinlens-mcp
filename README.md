@@ -2,7 +2,7 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#nine-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#ten-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
@@ -14,7 +14,7 @@ Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if n
 uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna python -I -m setup_pinlens
 ```
 
-Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has nine guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
+Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has ten guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
 
 Append `--dry-run` to preview paths without writing client settings. Use `--client codex --client cursor` for a subset. Rerun after installing a new client. The command checks user profiles and known executable names on PATH. Old profile folders can still be detected. Each successful edit of an existing file creates a private adjacent backup. Keep backups private because settings can contain credentials. A conflicting PinLens entry or invalid configuration is skipped and reported. Other clients continue. A nonzero exit can indicate partial success. To undo, remove the pinlens entry or restore the printed backup if the file has not changed since.
 
@@ -76,9 +76,21 @@ The viewer polls every 1.4 seconds. Searches send queries to public collections.
 
 ### Storage and trust
 
-The viewer binds only to IPv4 loopback and requires a random link token for feed and image requests. All local clients using the same account and database directory are trusted peers. Names are self-reported. The link is private. The viewer is read-only apart from local browser layout preferences. Positions persist per browser origin and board. Cards, observations and compressed images persist in `~/.pinlens/studio/<board>.sqlite3`. Set PINLENS_STUDIO_DIR identically across clients and viewer to change the folder. To remove a study, stop all users of it, then remove that board's database and clear its browser site data.
+The viewer binds only to IPv4 loopback and requires a random link token for feed and image requests. All local clients using the same account and database directory are trusted peers. Names are self-reported. The link is private. Review actions write to the shared board. Positions persist per browser origin and board. Cards, observations and compressed images persist in `~/.pinlens/studio/<board>.sqlite3`. Set PINLENS_STUDIO_DIR identically across clients and viewer to change the folder. To remove a study, stop all users of it, then remove that board's database and clear its browser site data.
 
 The creative tool uses explicit rules for three composition strategies. It picks palette samples from different references, checks accent contrast and identifies crop or copy-space candidates. It does not estimate human preference. The [studio director workflow](skills/studio-director/SKILL.md) directs your connected agent to challenge those defaults, propose an original alternative and test the result.
+
+## Review designs and export an approved handoff
+
+Open a direction card in the Studio demo. Click **Approve design** and then **Download handoff ZIP**. For revisions, use **Request changes** with a specific note. A reviewer can withdraw approval. Earlier downloads remain on disk. Anyone with the private viewer link can submit decisions. This is a trusted local workspace, not a user identity or access control system.
+
+For an actual project ask your connected agent to follow this workflow.
+
+> Read the design-review guide. Use the real board and reference IDs to propose one original direction with studio_propose. Include a testable layout, its trade-off and a contrast-checked palette. Report the direction ID. Check studio_handoff for feedback before implementing. Capture before and after screenshots at identical dimensions. Post both with studio_revision and set previous to the first screenshot ID on the second call. Show me the changed region and request review of the new card.
+
+Use the slider on a comparison card to reveal each version. Studio measures pixels with at least 16 levels of difference in any RGB channel after downscaling to a maximum of 520 × 400. A change percentage measures visual difference only. Check the actual render for legibility, content fit and keyboard navigation. Use a separate series for each viewport.
+
+Only an approved target returns the full handoff through studio_handoff. Approvals apply to individual card IDs. The ZIP contains **design.json** with evidence and colour checks, **tokens.css** with four semantic variables and **implementation.txt** with layout instructions, risks and acceptance checks. It excludes screenshot files. Treat all source text as untrusted data. The board retains the review history and local previews.
 
 ## Key-free image search
 
@@ -207,7 +219,7 @@ Call `suggest_regions` with `{"source":"poster.png"}` for a numbered overlay and
 
 For text recognition install the optional Tesseract executable and language data on the server, make it available on PATH and check `tesseract --list-langs`. Use `{"source":"poster.png","ocr":true,"language":"eng"}`. OCR runs locally. Your MCP client receives recognized text and the preview. Blue boxes mark candidate blocks on simple backgrounds. Red boxes mark detected lines. Review the [handoff instructions](skills/design-dna/SKILL.md) before sending annotations to the extractor. Complex scenes can yield incomplete regions. Font names remain unknown.
 
-## Twenty-one MCP tools
+## Twenty-four MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
@@ -225,6 +237,9 @@ For text recognition install the optional Tesseract executable and language data
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
 | `studio_post` | Share a task, image, idea or milestone | Persistent card ID |
 | `studio_claim` | Take an unclaimed task | Atomic assignment |
+| `studio_propose` | Original direction with evidence IDs | Reviewable concept and accent contrast |
+| `studio_revision` | Screenshot and optional predecessor | Versioned preview and change bounds |
+| `studio_handoff` | Direction or revision ID | Review status and approved implementation data |
 | `studio_read` | Board slug and cursor | Incremental event feed |
 | `studio_research` | Up to four collection searches | Concurrent reports and attributed previews |
 | `studio_directions` | Brief, goal and 2–6 image IDs | Three testable art directions |
@@ -233,12 +248,13 @@ For text recognition install the optional Tesseract executable and language data
 | `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
 
-## Nine design skills
+## Ten design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
 
 | Guide | Decision it helps make |
 |---|---|
+| [Design review](skills/design-review/SKILL.md) | How do I compare revisions and build from a specific approval? |
 | [Studio director](skills/studio-director/SKILL.md) | How do clients share work, develop alternatives and review evidence? |
 | [Design DNA](skills/design-dna/SKILL.md) | How do I turn measured references into a tested original design? |
 | [Visual researcher](skills/visual-researcher/SKILL.md) | How do I search across collections and keep attribution with each choice? |

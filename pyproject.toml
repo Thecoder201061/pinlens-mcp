@@ -17,7 +17,7 @@ pinlens = "pinlens:main"
 pinlens-setup = "setup_pinlens:main"
 
 [tool.setuptools]
-py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna", "local_vision", "studio", "studio_view"]
+py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna", "local_vision", "studio", "studio_view", "studio_review"]
 
 [project.urls]
 Homepage = "https://thecoder201061.github.io/pinlens-mcp/"
