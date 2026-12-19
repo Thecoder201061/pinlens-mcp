@@ -1,0 +1,25 @@
+name: Attach verified desktop builds to PinLens 2.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/attach-v2.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'Thecoder201061/pinlens-mcp'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50450454784
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum PinLens-* > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 4
+          gh release upload v2.0.0 --repo "$GITHUB_REPOSITORY" PinLens-* SHA256SUMS.txt
+          gh release view v2.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
