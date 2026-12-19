@@ -116,6 +116,25 @@ def plan(client, original, command):
     if "pinlens" in siblings:
         if siblings["pinlens"] == entry:
             return None
+        # Upgrade only a previous installer command. Preserve unrelated bytes.
+        previous = siblings["pinlens"]
+        if isinstance(previous, dict):
+            exe = previous.get("cmd" if client == "goose" else "command")
+            if client == "opencode" and isinstance(exe, list) and exe:
+                exe = exe[0]
+            changes = []
+            if isinstance(exe, str) and command[1:] == ["--serve"]:
+                before, after = Path(exe), Path(command[0])
+                if (before.parent.parent == after.parent.parent == Path.home() / ".pinlens"
+                        and before.name == after.name
+                        and re.fullmatch("[0-9a-f]{16}", before.parent.name)):
+                    changes.append((before.parent.name, after.parent.name))
+            if command[1:2] == ["--from"] and len(command) == 4:
+                changes.append((command[2].replace("@v2.0.0", "@v1.0.1"), command[2]))
+            for old, updated in changes:
+                candidate = original.replace(old, updated)
+                if parse(candidate) == {**obj, key: {**siblings, "pinlens": entry}}:
+                    return candidate
         raise FileExistsError("Different PinLens entry")
     if client == "codex":
         new = original + "\n[mcp_servers.pinlens]\n" + "".join(
@@ -162,7 +181,7 @@ def server_command(preview):
     if not getattr(sys, "frozen", False):
         launcher = shutil.which("uvx")
         if launcher:
-            return [launcher, "--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1", "pinlens"]
+            return [launcher, "--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0", "pinlens"]
         return [sys.executable, "-I", "-m", "pinlens"]
     import hashlib
     src = Path(sys.executable)

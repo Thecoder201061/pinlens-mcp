@@ -9,6 +9,7 @@ from typing import Literal
 from urllib.parse import urlencode, urlsplit
 
 import httpx
+from discovery import discover, public_image, HEADERS
 from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as Raster, ImageOps
 
@@ -46,7 +47,7 @@ def plan_search(subject: str, format: str, style: str, palette: str = "",
 
 
 def allowed(url):
-    return isinstance(url, str) and bool(re.fullmatch(
+    return public_image(url) or isinstance(url, str) and bool(re.fullmatch(
         r"https://i[.]pinimg[.]com/[A-Za-z0-9_./%~-]+", url))
 
 
@@ -98,7 +99,7 @@ def search_pins(query: str, scope: Literal["partner", "mine"] = "partner",
 
 def read_image(source):
     if allowed(source):
-        with httpx.stream("GET", source, timeout=15, follow_redirects=False) as response:
+        with httpx.stream("GET", source, headers=HEADERS, timeout=10, follow_redirects=False) as response:
             if response.status_code != 200:
                 raise ValueError("Image unavailable. Supply a local copy.")
             buf = bytearray()
@@ -109,7 +110,7 @@ def read_image(source):
             return bytes(buf)
     root = os.getenv("PINLENS_IMAGE_DIR")
     if not root or Path(source).is_absolute():
-        raise ValueError("Use a direct HTTPS i.pinimg.com image or configure PINLENS_IMAGE_DIR.")
+        raise ValueError("Use an approved preview URL or configure PINLENS_IMAGE_DIR.")
     base = Path(root).resolve(strict=True)
     path = (base / source).resolve(strict=True)
     if not path.is_relative_to(base) or not path.is_file() or path.suffix.lower() not in (
@@ -139,7 +140,7 @@ def check_contrast(foreground: str, background: str) -> dict[str, object]:
 
 @mcp.tool(structured_output=False)
 def inspect_reference(source: str, colors: int = 5) -> list:
-    """Return preview plus estimated HEX shares. Use a direct i.pinimg.com URL or relative image filename."""
+    """Return preview plus estimated HEX shares. Use a returned preview URL or relative image filename."""
     if not 2 <= colors <= 10:
         raise ValueError("Choose 2–10 colours.")
     rgb, width, height = load_rgb(source)
@@ -220,14 +221,17 @@ def layout_map(source: str, grid: int = 3) -> dict[str, object]:
 @mcp.tool(structured_output=False)
 def compare_references(sources: list[str]) -> list:
     """Build a numbered contact sheet of 2–6 images with palettes and possible visual duplicates."""
-    from PIL import ImageDraw
     if not 2 <= len(sources) <= 6:
         raise ValueError("Supply 2–6 images.")
-    sheet = Raster.new("RGB", (640, 265 * ((len(sources)+1)//2)), "#F3F1EC")
+    return contact_sheet([(s, load_rgb(s)) for s in sources])
+
+
+def contact_sheet(images):
+    from PIL import ImageDraw
+    sheet = Raster.new("RGB", (640, 265 * ((len(images)+1)//2)), "#F3F1EC")
     draw = ImageDraw.Draw(sheet)
     hashes, reports, matches = [], [], []
-    for i, source in enumerate(sources):
-        rgb, w, h = load_rgb(source)
+    for i, (source, (rgb, w, h)) in enumerate(images):
         gray = rgb.convert("L").resize((9, 8))
         signature = sum(int(gray.getpixel((x, y)) > gray.getpixel((x+1, y))) << (8*y+x)
                         for y in range(8) for x in range(8))
@@ -284,6 +288,77 @@ def design_skill(name: str = "") -> dict[str, object]:
     return {"name": name, "instructions": GUIDES[name]}
 
 
+@mcp.tool()
+def search_references(query: str, provider: Literal["both", "commons", "artic", "cleveland", "nasa"] = "both",
+                      limit: int = 6) -> dict[str, object]:
+    """Send a public query to Cleveland and NASA by default. Commons or Art Institute optional. No keys. Returns credited previews."""
+    if not 1 <= limit <= 10:
+        raise ValueError("Choose 1–10 references.")
+    return discover(clean(query), provider, limit)
+
+
+@mcp.tool(structured_output=False)
+def build_moodboard(query: str, provider: Literal["both", "commons", "artic", "cleveland", "nasa"] = "both",
+                    count: int = 4) -> list:
+    """Search Cleveland and NASA by default and render up to six images with source credits, palettes and duplicate checks."""
+    if not 2 <= count <= 6:
+        raise ValueError("Choose 2–6 references.")
+    data = search_references(query, provider, count + 2)
+    images, credits, skipped = [], [], []
+    blocked = set()
+    for item in data["items"]:
+        if item["provider"] in blocked:
+            skipped.append(item["source"])
+            continue
+        try:
+            rgb = load_rgb(item["image"])
+        except (httpx.HTTPError, OSError, ValueError, Raster.DecompressionBombError):
+            if item["provider"] == "artic":
+                blocked.add("artic")
+            skipped.append(item["source"])
+            continue
+        images.append((item["image"], rgb))
+        credits.append(dict(item, position=len(images)))
+        if len(images) == count:
+            break
+    info = {"query": data["query"], "providers": data["providers"], "credits": credits,
+            "skipped": skipped, "requested": count, "shown": len(images)}
+    if not images:
+        return [json.dumps(info)]
+    raw, preview = contact_sheet(images)
+    return [json.dumps({**info, **json.loads(raw)}), preview]
+
+
+def features(source):
+    rgb = load_rgb(source)[0].resize((48, 48))
+    histogram = [0] * 64
+    for r, g, b in rgb.get_flattened_data():
+        histogram[(r//64)*16 + (g//64)*4 + b//64] += 1
+    return histogram, rgb.convert("L").resize((6, 6)).tobytes()
+
+
+@mcp.tool()
+def rank_visual_matches(anchor: str, candidates: list[str],
+                        colour_weight: float = 0.6) -> dict[str, object]:
+    """Rank up to eight images by RGB histogram overlap and coarse brightness layout. No semantic model."""
+    if not 0 <= colour_weight <= 1 or not 1 <= len(candidates) <= 8:
+        raise ValueError("Use 1–8 candidates and a colour weight of 0–1.")
+    hist, grid = features(anchor)
+    ranked, skipped = [], []
+    for source in dict.fromkeys(candidates):
+        try:
+            other, cells = features(source)
+        except (httpx.HTTPError, OSError, ValueError, Raster.DecompressionBombError):
+            skipped.append(source)
+            continue
+        overlap = sum(min(x, y) for x, y in zip(hist, other)) / sum(hist)
+        tone = 1 - sum(abs(x-y) for x, y in zip(grid, cells)) / (255 * len(grid))
+        score = colour_weight * overlap + (1-colour_weight) * tone
+        ranked.append({"source": source, "colour": round(overlap, 4), "layout": round(tone, 4),
+                       "similarity": round(score, 4)})
+    return {"anchor": anchor, "ranked": sorted(ranked, key=lambda x: -x["similarity"]), "skipped": skipped}
+
+
 @mcp.prompt()
 def reference_brief(project: str) -> str:
     """Guide an agent from project constraints to an attributed, testable design spec."""
@@ -295,13 +370,13 @@ def reference_brief(project: str) -> str:
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="PinLens • default transport is MCP stdio")
-    parser.add_argument("--version", action="version", version="PinLens 1.0.1")
+    parser.add_argument("--version", action="version", version="PinLens 2.0.0")
     parser.add_argument("--doctor", action="store_true", help="Check local configuration offline")
     parser.add_argument("--skills", action="store_true", help="List skill names")
     args = parser.parse_args()
     if args.doctor:
         root = os.getenv("PINLENS_IMAGE_DIR")
-        print(json.dumps({"version": "1.0.1", "skills": len(design_skill()["skills"]),
+        print(json.dumps({"version": "2.0.0", "skills": len(design_skill()["skills"]),
                           "search": "token present, unverified" if os.getenv("PINTEREST_ACCESS_TOKEN") else "link_only",
                           "image_dir_ready": bool(root and Path(root).is_dir())}, indent=2))
     elif args.skills:

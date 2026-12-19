@@ -35,7 +35,7 @@ jobs:
             gh release download "$tag" -p pinlens.mcpb -D existing
             cmp existing/pinlens.mcpb pinlens.mcpb
           else
-            gh release create "$tag" pinlens.mcpb server.json --target "$GITHUB_SHA" --title "PinLens MCP $tag" --notes "Ten MCP tools and six design skills. Install with uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@$tag or use the UV bundle in a compatible host. Pinterest API search requires appropriate credentials."
+            gh release create "$tag" pinlens.mcpb server.json --target "$GITHUB_SHA" --title "PinLens MCP $tag" --notes "Key-free public image discovery, automatic moodboards, visual ranking and seven design skills. Install with uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@$tag or use the UV bundle in a compatible host. Pinterest API search requires appropriate credentials."
           fi
   registry:
     needs: release

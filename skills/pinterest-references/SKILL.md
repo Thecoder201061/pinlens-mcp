@@ -36,3 +36,5 @@ When search_pins returns ok, retain the query, country, scope and bookmark toget
 Call design_skill by exact name when the corresponding decision is open. Use board-curation to choose between directions, layout-reconstruction for responsive geometry, palette-engineering for accessible tokens, type-direction for multilingual hierarchy and product-art-direction for camera and lighting tests. Carry the same reference IDs through the work. Resolve conflicting recommendations in favour of the brief and actual legibility.
 
 A complete answer distinguishes what was searched, what was seen, what the tools measured and what the agent recommends. If the board lacks strong evidence in one area, name that gap and specify the next most informative query. Close with a small prototype test using the real content.
+
+When the brief permits other sources, consult design_skill("visual-researcher") and use search_references or build_moodboard for key-free collection results. Label those sources separately. Never send a private search term to another provider as a fallback.

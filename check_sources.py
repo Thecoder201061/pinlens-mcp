@@ -5,7 +5,7 @@ import httpx
 from discovery import discover, HEADERS
 
 passed = []
-for name, query in [("commons","landscape"), ("nasa","earth"), ("cleveland","landscape"), ("artic","poster")]:
+for name, query in [("commons","Eiffel Tower"), ("nasa","earth"), ("cleveland","landscape"), ("artic","poster")]:
     result = discover(query, name, 4)
     print(result["providers"], flush=True)
     for row in result["items"][:2]:
@@ -19,4 +19,4 @@ for name, query in [("commons","landscape"), ("nasa","earth"), ("cleveland","lan
             passed.append(name)
             break
 print("Verified previews", passed)
-assert len(passed) >= 2
+assert {"nasa", "cleveland"}.issubset(passed)

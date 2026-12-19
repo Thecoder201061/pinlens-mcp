@@ -45,3 +45,15 @@ class Installer(unittest.TestCase):
 
     def test_flow_yaml(self):
         self.assertIn("pinlens", setup.plan("goose", "extensions: {}\n", CMD))
+
+    def test_previous_installer_upgrade(self):
+        for name, raw in FILES.items():
+            for before, after in [
+                ([str(Path.home()/".pinlens"/("a"*16)/"pinlens"), "--serve"],
+                 [str(Path.home()/".pinlens"/("b"*16)/"pinlens"), "--serve"]),
+                (["uvx", "--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1", "pinlens"],
+                 ["uvx", "--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0", "pinlens"])
+            ]:
+                old = setup.plan(name, raw, before)
+                new = setup.plan(name, old, after)
+                self.assertIsNone(setup.plan(name, new, after))

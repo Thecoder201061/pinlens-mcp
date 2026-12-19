@@ -98,11 +98,9 @@ def nasa(query, limit):
 
 
 def discover(query, provider, limit):
-    sources = {"commons": commons, "artic": artic}
-    if provider in ("cleveland", "nasa"):
-        sources = {"cleveland": cleveland, "nasa": nasa}
-    if provider != "both":
-        sources = {provider: sources[provider]}
+    providers = {"commons": commons, "artic": artic, "cleveland": cleveland, "nasa": nasa}
+    sources = ({"cleveland": cleveland, "nasa": nasa} if provider == "both"
+               else {provider: providers[provider]})
 
     def search(pair):
         name, func = pair

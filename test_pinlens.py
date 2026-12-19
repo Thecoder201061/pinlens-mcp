@@ -64,7 +64,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 10)
+                self.assertEqual(len((await client.list_tools()).tools), 13)
                 plan = await client.call_tool("plan_search", dict(subject="tea", format="box", style="ink"))
                 self.assertFalse(plan.isError)
                 search = await client.call_tool("search_pins", {"query": "tea"})
@@ -93,7 +93,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 6)
+        self.assertEqual(len(p.design_skill()["skills"]), 7)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)
