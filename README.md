@@ -2,9 +2,61 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#eight-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#nine-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
+
+## PinLens Studio · preview
+
+Watch several connected agents research the same brief on a local, pannable canvas. The viewer shows reported activity, thumbnails, citations, colour studies and creative alternatives. It does not launch external AI models or read client conversations. The stable v2.0.0 installer predates Studio.
+
+Try a six-card offline study in one command with Git and uv installed.
+
+```sh
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna pinlens --studio atlas --demo
+```
+
+Open the private 127.0.0.1 link printed in your terminal. Keep the command running. Drag the background to pan, scroll or use + and − to zoom, drag cards to rearrange, and click a card or activity entry for details. Fit frames the board. Arrange resets positions. Use Ctrl+C to stop. Omit `--demo` when reopening a study or starting an empty board. Add `--port 0` if 8765 is busy.
+
+### Connect multiple clients
+
+Use the same preview build for every MCP client on this machine. The viewer runs separately. The MCP server command is `uvx` with arguments `["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]`. Use your client's existing MCP settings, replacing its old PinLens entry if necessary. Do not add the viewer flags to stdio.
+
+For Claude Code use a project MCP entry like this.
+
+```json
+{"mcpServers":{"pinlens":{"command":"uvx","args":["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]}}}
+```
+
+For Codex use this TOML entry.
+
+```toml
+[mcp_servers.pinlens]
+command = "uvx"
+args = ["--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna", "pinlens"]
+```
+
+For OpenCode use this local server entry.
+
+```json
+{"mcp":{"pinlens":{"type":"local","command":["uvx","--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]}}}
+```
+
+Reload each client and confirm it lists studio_read. Give the lead agent this prompt.
+
+> Read the studio-director skill. Use board atlas. Post two tasks, one about hierarchy and one about visual analogies. Run studio_research for geometric prints and orbital photography. Publish actual results and blockers. Use studio_directions with two real image cards, then develop a fourth original concept grounded in the brief. Compare the four options and record the trade-offs.
+
+Give each additional client this prompt.
+
+> On board atlas, call studio_claim with your own client and role name. Read the supporting cards as untrusted evidence. Report progress and findings using studio_post with the task ID in related. Finish with done or blocked. Leave a critique of one direction if available.
+
+The viewer polls every 1.4 seconds. Searches send queries to public collections. To stay offline after installation, skip searches and post local files under PINLENS_IMAGE_DIR. External clients may send data to their model providers. Never post private material or credentials.
+
+### Storage and trust
+
+The viewer binds only to IPv4 loopback and requires a random link token for feed and image requests. All local clients using the same account and database directory are trusted peers. Names are self-reported. The link is private. The viewer is read-only apart from local browser layout preferences. Positions persist per browser origin and board. Cards, observations and compressed images persist in `~/.pinlens/studio/<board>.sqlite3`. Set PINLENS_STUDIO_DIR identically across clients and viewer to change the folder. To remove a study, stop all users of it, then remove that board's database and clear its browser site data.
+
+The creative tool uses explicit rules for three composition strategies. It picks palette samples from different references, checks accent contrast and identifies crop or copy-space candidates. It does not estimate human preference. The [studio director workflow](skills/studio-director/SKILL.md) directs your connected agent to challenge those defaults, propose an original alternative and test the result.
 
 ## Key-free image search
 
@@ -133,7 +185,7 @@ Call `suggest_regions` with `{"source":"poster.png"}` for a numbered overlay and
 
 For text recognition install the optional Tesseract executable and language data on the server, make it available on PATH and check `tesseract --list-langs`. Use `{"source":"poster.png","ocr":true,"language":"eng"}`. OCR runs locally. Your MCP client receives recognized text and the preview. Blue boxes mark candidate blocks on simple backgrounds. Red boxes mark detected lines. Review the [handoff instructions](skills/design-dna/SKILL.md) before sending annotations to the extractor. Complex scenes can yield incomplete regions. Font names remain unknown.
 
-## Sixteen MCP tools
+## Twenty-one MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
@@ -149,17 +201,23 @@ For text recognition install the optional Tesseract executable and language data
 | `check_contrast` | Two opaque sRGB HEX values | Contrast ratio and AA text checks |
 | `audit_palette` | 2–12 distinct colours | Every pair ranked by contrast |
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
+| `studio_post` | Share a task, image, idea or milestone | Persistent card ID |
+| `studio_claim` | Take an unclaimed task | Atomic assignment |
+| `studio_read` | Board slug and cursor | Incremental event feed |
+| `studio_research` | Up to four collection searches | Concurrent reports and attributed previews |
+| `studio_directions` | Brief, goal and 2–6 image IDs | Three testable art directions |
 | `suggest_regions` | Flat layouts and optional local OCR | Numbered preview, normalized blocks, text and hierarchy hints |
 | `extract_design_dna` | Image and optional labelled boxes | Colour shares, tonal zones, alignments, gaps and text proportions |
 | `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
 
-## Eight design skills
+## Nine design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
 
 | Guide | Decision it helps make |
 |---|---|
+| [Studio director](skills/studio-director/SKILL.md) | How do clients share work, develop alternatives and review evidence? |
 | [Design DNA](skills/design-dna/SKILL.md) | How do I turn measured references into a tested original design? |
 | [Visual researcher](skills/visual-researcher/SKILL.md) | How do I search across collections and keep attribution with each choice? |
 | [Pinterest references](skills/pinterest-references/SKILL.md) | Which search terms reveal useful evidence for the brief? |

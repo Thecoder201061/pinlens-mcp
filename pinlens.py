@@ -1,4 +1,5 @@
-"""Read-only reference tools for MCP clients."""
+"""Visual research and opt-in local studio tools for MCP clients."""
+import studio
 import io
 import json
 import logging
@@ -390,6 +391,9 @@ def rank_visual_matches(anchor: str, candidates: list[str],
     return {"anchor": anchor, "ranked": sorted(ranked, key=lambda x: -x["similarity"]), "skipped": skipped}
 
 
+studio.register(mcp, load_rgb, check_contrast)
+
+
 @mcp.prompt()
 def reference_brief(project: str) -> str:
     """Guide an agent from project constraints to an attributed, testable design spec."""
@@ -404,7 +408,24 @@ def main():
     parser.add_argument("--version", action="version", version="PinLens 2.1.0")
     parser.add_argument("--doctor", action="store_true", help="Check local configuration offline")
     parser.add_argument("--skills", action="store_true", help="List skill names")
+    parser.add_argument("--studio", metavar="BOARD", help="Serve one shared board on loopback")
+    parser.add_argument("--demo", action="store_true", help="Seed an empty studio board with offline examples")
+    parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    if args.demo and not args.studio:
+        parser.error("--demo requires --studio BOARD")
+    if args.studio:
+        if args.demo:
+            studio.seed_demo(args.studio, check_contrast)
+        httpd, url = studio.server(args.studio, args.port)
+        print("Open this private Studio link locally:", url, flush=True)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            httpd.server_close()
+        return
     if args.doctor:
         root = os.getenv("PINLENS_IMAGE_DIR")
         print(json.dumps({"version": "2.1.0", "skills": len(design_skill()["skills"]),

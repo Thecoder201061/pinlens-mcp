@@ -61,10 +61,19 @@ class Wire(unittest.IsolatedAsyncioTestCase):
             im.paste("white", (0, 0, 25, 100))
             im.save(Path(folder) / "sample.png")
             params = StdioServerParameters(command=sys.executable, args=["-m", "pinlens"],
-                     env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
+                     env={"PINLENS_STUDIO_DIR": folder, "PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 16)
+                self.assertEqual(len((await client.list_tools()).tools), 21)
+                for agent in ("Layout","Colour"):
+                    posted = await client.call_tool("studio_post", dict(board="atlas", agent=agent,
+                        kind="reference", title="Test", image="sample.png"))
+                    self.assertFalse(posted.isError)
+                routes = await client.call_tool("studio_directions", dict(board="atlas",
+                                                 brief="Poster", ids=[1,2]))
+                self.assertEqual(len(routes.structuredContent["directions"]), 3)
+                feed = await client.call_tool("studio_read", dict(board="atlas"))
+                self.assertEqual(feed.structuredContent["cursor"], 5)
                 auto = await client.call_tool("suggest_regions", {"source": "sample.png"})
                 self.assertEqual(auto.content[1].type, "image")
                 self.assertEqual(json.loads(auto.content[0].text)["ocr"]["status"], "off")
@@ -101,7 +110,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 8)
+        self.assertEqual(len(p.design_skill()["skills"]), 9)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)
