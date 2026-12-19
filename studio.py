@@ -214,6 +214,7 @@ def register(mcp, load, contrast):
 def seed_demo(board, contrast):
     """Create two geometric fixtures and three derived routes in an empty study."""
     from PIL import Image, ImageDraw
+    from design_engine import study
     if snapshot(board)["cards"]:
         raise ValueError("Choose a new board name for the demo.")
     ids = []
@@ -228,8 +229,15 @@ def seed_demo(board, contrast):
             d.ellipse((145,15,415,285),fill=accent)
             for r in range(24,170,12):
                 d.arc((85-r,232-r,85+r,232+r),180,360,fill=fg,width=5)
-        ids.append(add(board,"Offline demo","reference",["Orbital print","Cut paper"][n],
-                       "Original geometric test pattern",image=im))
+        observation = ["A single orange disc stands out against cream. The repeated arcs occupy the lower left.",
+                       "A row of pointed shapes repeats behind one circular mark."][n]
+        transfer = ["Give the next event a single circular marker and leave space around its time.",
+                    "Use repetition to connect sessions, then interrupt the pattern for the featured workshop."][n]
+        box = [[145/480,15/300,270/480,270/300],[150/480,40/300,180/480,180/300]][n]
+        result = study(board,"Offline demo","fixture",["Orbital print","Cut paper"][n],
+                       observation,transfer,[dict(label="disc",role="decoration",box=box)],"",
+                       lambda _: (im,*im.size))
+        ids.append(result["id"])
     directions(board,"Design a print festival programme.",ids,"impact",contrast)
     add(board,"Offline demo","critique","Can visitors find the date?",
         "Test each route at phone width. Keep date and venue together.")
@@ -270,6 +278,13 @@ def server(board, port=0):
                 payload, mime = HTML.encode(), "text/html; charset=utf-8"
             elif not secrets.compare_digest(self.headers.get("Authorization","").encode(),("Bearer "+token).encode()):
                 return self.send_error(403)
+            elif match := re.fullmatch(r"/present/(\d{1,12})", self.path):
+                from design_engine import model, presentation
+                try:
+                    payload = presentation(model(board,int(match[1]))).encode()
+                    mime = "text/html; charset=utf-8"
+                except ValueError:
+                    return self.send_error(404)
             elif match := re.fullmatch(r"/export/(\d{1,12})", self.path):
                 try:
                     payload, mime = archive(board,int(match[1])), "application/zip"

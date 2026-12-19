@@ -14,9 +14,9 @@ async def check(exe):
     params = StdioServerParameters(command=str(exe), args=["--serve"])
     async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
         await client.initialize()
-        assert len((await client.list_tools()).tools) == 24
+        assert len((await client.list_tools()).tools) == 28
         skills = await client.call_tool("design_skill", {})
-        assert len(skills.structuredContent["skills"]) == 10
+        assert len(skills.structuredContent["skills"]) == 13
 
 
 with tempfile.TemporaryDirectory() as tmp:

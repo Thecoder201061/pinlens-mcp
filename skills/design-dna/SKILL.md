@@ -7,6 +7,8 @@ description: Measure reference images, annotate typography and geometry, compare
 
 Use for reference-led posters, identities, interfaces, campaigns and moodboards. Work in two passes. First document what is visible. Then derive a small set of decisions that serve the new project. A request for analysis ends at the evidence report. When asked to build, implement the result in the target project and verify it.
 
+For Studio, read evidence-extraction before marking boxes. Publish reviewed inputs through studio_extract to make the geometry visible. Retrieve design_knowledge by topic and keep the limitation with each principle. For presentation, follow client-presentation. Once the reviewer approves an exact target, compile_design_system provides the starter. Use visual-debugger to compare the starter and the actual page separately.
+
 ## 1. Establish the target and working files
 
 1. Read the brief, the nearest project instructions and the existing theme, components and build commands. Find the actual entry point by following the route to its template. Record where colours, spacing, type and assets are defined.

@@ -12,12 +12,15 @@ dependencies = ["mcp>=1.29,<2", "httpx>=0.28,<1", "Pillow>=12.2,<14", "PyYAML>=6
 readme = "README.md"
 description = "Pinterest reference search and visual analysis for design agents"
 
+[project.optional-dependencies]
+browser = ["playwright>=1.48,<2"]
+
 [project.scripts]
 pinlens = "pinlens:main"
 pinlens-setup = "setup_pinlens:main"
 
 [tool.setuptools]
-py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna", "local_vision", "studio", "studio_view", "studio_review"]
+py-modules = ["pinlens", "playbooks", "setup_pinlens", "discovery", "design_dna", "local_vision", "studio", "studio_view", "studio_review", "design_engine", "visual_debug"]
 
 [project.urls]
 Homepage = "https://thecoder201061.github.io/pinlens-mcp/"

@@ -5,6 +5,17 @@ import time
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from PIL import Image, ImageChops
+from pydantic import BaseModel, Field
+
+
+class PageCopy(BaseModel):
+    """Approved visible content for the hero and its linked section."""
+    headline: str = Field(min_length=1,max_length=140)
+    summary: str = Field(min_length=1,max_length=400)
+    action: str = Field(min_length=1,max_length=55)
+    section: str = Field(min_length=1,max_length=120)
+    detail: str = Field(min_length=1,max_length=600)
+
 from studio import add, database
 
 
@@ -15,7 +26,7 @@ def card(db, key, kinds):
     return dict(row, meta=json.loads(row["meta"]))
 
 
-def propose(board, agent, title, inputs, layout, rationale, risk, test, surface, ink, accent):
+def propose(board, agent, title, inputs, layout, rationale, risk, test, surface, ink, accent, copy=None):
     from pinlens import check_contrast
     if not 1 <= len(inputs) <= 6 or len(set(inputs)) != len(inputs):
         raise ValueError("Cite one to six distinct evidence cards.")
@@ -27,7 +38,7 @@ def propose(board, agent, title, inputs, layout, rationale, risk, test, surface,
     if not check_contrast(ink, surface)["normal_text_AA"]:
         raise ValueError("Choose body ink with at least 4.5:1 contrast against the surface.")
     check = check_contrast(accent, surface)
-    meta = dict(inputs=inputs, layout=layout, cue=rationale, risk=risk, test=test,
+    meta = dict(copy=PageCopy.model_validate(copy).model_dump() if copy else {},inputs=inputs, layout=layout, cue=rationale, risk=risk, test=test,
                 surface=surface, ink=ink, accent=accent, accent_contrast=check)
     detail = f"{layout}\n{rationale}\nRisk — {risk}\nTest — {test}"
     return dict(id=add(board, agent, "direction", title, detail, meta=meta), accent_contrast=check)
@@ -122,11 +133,21 @@ def archive(board, target):
     brief = "\n\n".join([data["title"], data["layout"], data["rationale"],
                          "Risk — "+data["risk"], "Reviewer — "+data["review"]["note"],
                          "Acceptance checks", *["• "+x for x in data["checks"]]])
+    from design_engine import compile_design, model, presentation
+    from visual_debug import lab
+    product = compile_design(board,target)
+    if product["review"]["id"] != data["review"]["id"] or "html" not in product:
+        raise ValueError("Decision changed. Reopen this target.")
     out = io.BytesIO()
     with ZipFile(out,"w",ZIP_DEFLATED) as z:
         z.writestr("design.json", json.dumps(data,ensure_ascii=False,indent=2))
         z.writestr("tokens.css", data["css"])
         z.writestr("implementation.txt", brief)
+        z.writestr("client-review.html", presentation(model(board,target)))
+        z.writestr("prototype.html", product["html"])
+        z.writestr("components.css", product["css"])
+        z.writestr("design-system.json", json.dumps(product["spec"],indent=2))
+        z.writestr("debug.html", lab(product["html"]))
     return out.getvalue()
 
 
@@ -134,9 +155,9 @@ def register(mcp, load):
     @mcp.tool()
     def studio_propose(board: str, agent: str, title: str, inputs: list[int], layout: str,
                        rationale: str, risk: str, test: str, surface: str, ink: str,
-                       accent: str) -> dict[str,object]:
+                       accent: str, copy: PageCopy | None = None) -> dict[str,object]:
         """Post an original direction using 1–6 reference, idea or critique IDs and three #RRGGBB colours."""
-        return propose(board,agent,title,inputs,layout,rationale,risk,test,surface,ink,accent)
+        return propose(board,agent,title,inputs,layout,rationale,risk,test,surface,ink,accent,copy)
 
     @mcp.tool()
     def studio_revision(board: str, direction: int, agent: str, title: str, image: str,

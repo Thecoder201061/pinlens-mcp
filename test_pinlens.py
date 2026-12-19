@@ -64,7 +64,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_STUDIO_DIR": folder, "PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 24)
+                self.assertEqual(len((await client.list_tools()).tools), 28)
                 for agent in ("Layout","Colour"):
                     posted = await client.call_tool("studio_post", dict(board="atlas", agent=agent,
                         kind="reference", title="Test", image="sample.png"))
@@ -82,6 +82,16 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                     agent="Web", title="Desktop", image="sample.png", note="Desktop render"))
                 hand = await client.call_tool("studio_handoff", dict(board="atlas", target=rev.structuredContent["id"]))
                 self.assertEqual(hand.structuredContent["review"]["status"], "pending")
+                for tool,args in [
+                    ("design_knowledge",dict(query="reflow")),
+                    ("studio_extract",dict(board="atlas",agent="Lead",image="sample.png",title="Study",
+                                           observation="Two rectangular fields",transfer="Use a left rail")),
+                    ("compile_design_system",dict(board="atlas",target=route)),
+                    ("audit_rendered_design",dict(board="atlas",target=route))]:
+                    reply=await client.call_tool(tool,args)
+                    self.assertFalse(reply.isError,tool)
+                    if "target" in args:
+                        self.assertEqual(reply.structuredContent["review"]["status"],"pending")
                 auto = await client.call_tool("suggest_regions", {"source": "sample.png"})
                 self.assertEqual(auto.content[1].type, "image")
                 self.assertEqual(json.loads(auto.content[0].text)["ocr"]["status"], "off")
@@ -118,7 +128,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 10)
+        self.assertEqual(len(p.design_skill()["skills"]), 13)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)

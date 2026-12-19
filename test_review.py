@@ -88,12 +88,15 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(client.post("/review", json=data).status_code, 403)
             client.headers["Authorization"] = "Bearer "+token
             self.assertEqual(client.get("/export/3").status_code, 409)
+            self.assertIn("PENDING",client.get("/present/3").text)
+            self.assertEqual(client.get("/present/1").status_code,404)
             self.assertEqual(client.post("/review",json=dict(data,target=1)).status_code,400)
             self.assertEqual(client.post("/review",json=dict(data,status="changes_requested",note="")).status_code,400)
             key = client.post("/review",json=data).json()["id"]
             self.assertEqual(client.post("/review",json=data).status_code,409)
             with ZipFile(io.BytesIO(client.get("/export/3").content)) as z:
-                self.assertEqual(set(z.namelist()),{"tokens.css","design.json","implementation.txt"})
+                self.assertEqual(set(z.namelist()),{"tokens.css","design.json","implementation.txt","client-review.html",
+                                                    "prototype.html","components.css","design-system.json","debug.html"})
                 self.assertEqual(json.loads(z.read("design.json"))["review"]["id"],key)
                 self.assertIn(b"--surface",z.read("tokens.css"))
             self.assertEqual(client.get("/export/4").status_code,409)

@@ -67,6 +67,18 @@ function mark(target,status){
  if(item){item.node.dataset.review=status;item.node.querySelector('footer').textContent=item.agent+' · '+status.replace('_',' ')}
 }
 function review(c,box){
+ const present=create('button','Open client presentation ↗',box)
+ present.className='primary'
+ present.onclick=async()=>{
+  const tab=window.open('about:blank','_blank')
+  if(tab)tab.opener=null
+  try{
+   const url=URL.createObjectURL(await (await get('/present/'+c.id)).blob())
+   if(tab)tab.location.replace(url)
+   else{const a=document.createElement('a');a.href=url;a.download='review-'+c.id+'.html';a.click()}
+   setTimeout(()=>URL.revokeObjectURL(url),60000)
+  }catch{if(tab)tab.close();present.textContent='Could not load. Retry'}
+ }
  const prev=reviews.get(c.id), expected=prev?.id||0
  const status=prev?.meta.status||'pending'
  const group=create('section',null,box);group.className='review'

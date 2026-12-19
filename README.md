@@ -2,7 +2,7 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#ten-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#thirteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
@@ -14,7 +14,7 @@ Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if n
 uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna python -I -m setup_pinlens
 ```
 
-Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has ten guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
+Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has thirteen guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
 
 Append `--dry-run` to preview paths without writing client settings. Use `--client codex --client cursor` for a subset. Rerun after installing a new client. The command checks user profiles and known executable names on PATH. Old profile folders can still be detected. Each successful edit of an existing file creates a private adjacent backup. Keep backups private because settings can contain credentials. A conflicting PinLens entry or invalid configuration is skipped and reported. Other clients continue. A nonzero exit can indicate partial success. To undo, remove the pinlens entry or restore the printed backup if the file has not changed since.
 
@@ -79,6 +79,42 @@ The viewer polls every 1.4 seconds. Searches send queries to public collections.
 The viewer binds only to IPv4 loopback and requires a random link token for feed and image requests. All local clients using the same account and database directory are trusted peers. Names are self-reported. The link is private. Review actions write to the shared board. Positions persist per browser origin and board. Cards, observations and compressed images persist in `~/.pinlens/studio/<board>.sqlite3`. Set PINLENS_STUDIO_DIR identically across clients and viewer to change the folder. To remove a study, stop all users of it, then remove that board's database and clear its browser site data.
 
 The creative tool uses explicit rules for three composition strategies. It picks palette samples from different references, checks accent contrast and identifies crop or copy-space candidates. It does not estimate human preference. The [studio director workflow](skills/studio-director/SKILL.md) directs your connected agent to challenge those defaults, propose an original alternative and test the result.
+
+## From image study to customer review
+
+Start a fresh Studio demo, open a direction card and choose **Open client presentation**. The local presentation is available before approval. It visualises the colour distribution, annotated geometry, rationale, trade-off and a decision for the reviewer. It excludes raw images, private paths and reviewer notes. Read the visible copy before sharing. Keep the private board link and engineering ZIP with the internal team.
+
+To generate a standalone example in a checkout, run `python -m examples.client_study` after installing the project. Open the printed local URL. The fictional Bengaluru festival uses measured type bounds and two original geometric studies. The [example code](examples/client_study.py) runs offline.
+
+Give your connected agent this prompt.
+
+> Use the evidence-extraction skill and design_knowledge to investigate my references. Put observations and proposed changes in separate fields with studio_extract. Cite the returned IDs in studio_propose. Provide copy with headline, summary, action, section and detail for a working in-page link. Use client-presentation to show me the direction, including what might fail. After approval, call compile_design_system and audit_rendered_design. Report exactly which artifact was tested, what changed and what still needs a browser check.
+
+### Compiler and visual debugger
+
+The compiler builds a responsive HTML starter from approved roles and supplied copy. It uses the first study with comparable text boxes to propose a headline cap between 1.5 and 5 rem, falling back to 3 rem. The generated layout is a starting template. It does not translate arbitrary visual compositions or recreate a screenshot. The ZIP includes:
+
+| Audience | File | Use |
+|---|---|---|
+| Customer | client-review.html | Static presentation with annotated layout, palette and trade-offs |
+| Developer | prototype.html and components.css | Self-contained starter and reusable styles |
+| Developer | design-system.json | Colours, content, component list, tests and guidance |
+| Reviewer | debug.html | Browser checks in three independent frames, reversible trial CSS |
+| Internal team | design.json, tokens.css and implementation.txt | Source ledger, semantic colours and review record |
+
+Open debug.html in a modern browser to scan the prototype without installing a Python browser. For unattended MCP audits, run these commands in a **dedicated virtual environment** from the preview checkout and configure the MCP client to launch that environment's pinlens executable. The minimal one-line installer omits the optional browser dependency.
+
+```sh
+python -m pip install ".[browser]"
+python -m playwright install chromium
+python -m examples.verify_browser
+```
+
+Call `audit_rendered_design` with the board and approved target. Default mode measures the generated starter. To inspect an actual project, explicitly set `PINLENS_AUDIT_URL=http://127.0.0.1:5173/` on the server for a trusted local development page and pass `local_app=true`. A fresh browser context permits same-origin GET and HEAD requests. External fonts, remote data and sockets may be unavailable. Avoid sensitive pages. Only enable `capture=true` to share screenshot previews with the board.
+
+The scan checks up to 2,000 DOM elements and 100 flags per width. It looks for horizontal overflow, clipping, small controls, missing alternative text, failed images and simple opaque text contrast. It tests CSS fixes for overflow and small buttons in disposable contexts. It never edits your files. Inspect exceptions, keyboard behaviour, interaction states, hidden content and real backgrounds manually. A lower flag count alone cannot establish that the design improved.
+
+The knowledge index links applicable W3C guidance for [contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), [colour cues](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [image purpose](https://www.w3.org/WAI/tutorials/images/decision-tree/) and [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Other entries are identified as design heuristics.
 
 ## Review designs and export an approved handoff
 
@@ -219,7 +255,7 @@ Call `suggest_regions` with `{"source":"poster.png"}` for a numbered overlay and
 
 For text recognition install the optional Tesseract executable and language data on the server, make it available on PATH and check `tesseract --list-langs`. Use `{"source":"poster.png","ocr":true,"language":"eng"}`. OCR runs locally. Your MCP client receives recognized text and the preview. Blue boxes mark candidate blocks on simple backgrounds. Red boxes mark detected lines. Review the [handoff instructions](skills/design-dna/SKILL.md) before sending annotations to the extractor. Complex scenes can yield incomplete regions. Font names remain unknown.
 
-## Twenty-four MCP tools
+## Twenty-eight MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
@@ -235,6 +271,10 @@ For text recognition install the optional Tesseract executable and language data
 | `check_contrast` | Two opaque sRGB HEX values | Contrast ratio and AA text checks |
 | `audit_palette` | 2–12 distinct colours | Every pair ranked by contrast |
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
+| `design_knowledge` | Design query | Ranked principles, checks, limitations and sources |
+| `studio_extract` | Reviewed image, observation, transfer and optional regions | Evidence card and measurements |
+| `compile_design_system` | Approved direction or revision | Responsive starter, CSS, structured spec |
+| `audit_rendered_design` | Approved target and optional local app | Viewport flags, trial comparison and optional previews |
 | `studio_post` | Share a task, image, idea or milestone | Persistent card ID |
 | `studio_claim` | Take an unclaimed task | Atomic assignment |
 | `studio_propose` | Original direction with evidence IDs | Reviewable concept and accent contrast |
@@ -248,12 +288,15 @@ For text recognition install the optional Tesseract executable and language data
 | `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
 
-## Ten design skills
+## Thirteen design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
 
 | Guide | Decision it helps make |
 |---|---|
+| [Evidence extraction](skills/evidence-extraction/SKILL.md) | What can the pixels support, and what is an interpretation? |
+| [Client presentation](skills/client-presentation/SKILL.md) | How do I present one decision and separate customer and engineering material? |
+| [Visual debugger](skills/visual-debugger/SKILL.md) | How do I test a layout repair and verify it in the actual application? |
 | [Design review](skills/design-review/SKILL.md) | How do I compare revisions and build from a specific approval? |
 | [Studio director](skills/studio-director/SKILL.md) | How do clients share work, develop alternatives and review evidence? |
 | [Design DNA](skills/design-dna/SKILL.md) | How do I turn measured references into a tested original design? |

@@ -1,6 +1,8 @@
 """Visual research and opt-in local studio tools for MCP clients."""
 import studio
 import studio_review
+import design_engine
+import visual_debug
 import io
 import json
 import logging
@@ -394,6 +396,8 @@ def rank_visual_matches(anchor: str, candidates: list[str],
 
 studio.register(mcp, load_rgb, check_contrast)
 studio_review.register(mcp, load_rgb)
+design_engine.register(mcp, load_rgb)
+visual_debug.register(mcp)
 
 
 @mcp.prompt()

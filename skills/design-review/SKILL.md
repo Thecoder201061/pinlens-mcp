@@ -57,6 +57,6 @@ If a correction was expected but no change is visible, verify the build, selecte
 
 ## 4. Deliver
 
-A screenshot does not inherit its direction's approval. Review the exact target again. Confirm the latest review ID before handing files to the next agent. The reviewer can download a ZIP containing design.json, tokens.css and implementation.txt. It excludes image binaries. Inspect the source list and notes for sensitive information before sharing.
+A screenshot does not inherit its direction's approval. Review the exact target again. Confirm the latest review ID before handing files to the next agent. The ZIP contains the original handoff, client-review.html, design-system.json, components.css, prototype.html and debug.html. Share only the reviewed customer document externally when authorized. It excludes image binaries. Inspect the source list and notes for sensitive information before sharing.
 
 Report the board, direction, screenshot ID, review ID, passed checks, untested devices and any remaining risk. If the next revision is worse, retain the previous files and document the specific regression.
