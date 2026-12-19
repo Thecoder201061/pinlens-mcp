@@ -1,0 +1,61 @@
+name: Build and verify PinLens installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['setup_pinlens.py', 'test_setup.py', 'verify_setup.py', '.github/workflows/installer.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, target: windows-x64, ext: '.exe'}
+          - {os: macos-15, target: macos-arm64, ext: '.command'}
+          - {os: macos-15-intel, target: macos-x64, ext: '.command'}
+          - {os: ubuntu-22.04, target: linux-x64, ext: ''}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . "pyinstaller>=6.15,<7"
+      - run: python -m unittest test_setup -v
+      - run: python -m PyInstaller --onefile --name PinLens --copy-metadata mcp --collect-submodules mcp.server.fastmcp setup_pinlens.py
+      - name: Test binary and package
+        shell: bash
+        run: |
+          mkdir packages
+          name="PinLens-${{ matrix.target }}"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python verify_setup.py dist/PinLens.exe
+            cp dist/PinLens.exe "packages/$name.exe"
+          else
+            python verify_setup.py dist/PinLens
+            mv dist/PinLens "dist/PinLens${{ matrix.ext }}"
+            zip -j "packages/$name.zip" "dist/PinLens${{ matrix.ext }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: packages/
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'Thecoder201061/pinlens-mcp'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum PinLens-* > SHA256SUMS.txt
+          gh release create setup-v1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title 'PinLens desktop installer 1.0' --notes 'Close your clients and run the installer to configure detected OpenCode, Claude Code, Codex, Qwen Code and Goose profiles. Existing settings are backed up alongside the original files. Use --dry-run to preview. Unsigned builds. See README for manual setup.' PinLens-* SHA256SUMS.txt

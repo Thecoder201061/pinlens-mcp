@@ -6,15 +6,16 @@ build-backend = "setuptools.build_meta"
 name = "pinlens-mcp"
 version = "1.0.1"
 requires-python = ">=3.11"
-dependencies = ["mcp>=1.29,<2", "httpx>=0.28,<1", "Pillow>=12.2,<14"]
+dependencies = ["mcp>=1.29,<2", "httpx>=0.28,<1", "Pillow>=12.2,<14", "PyYAML>=6,<7"]
 readme = "README.md"
 description = "Pinterest reference search and visual analysis for design agents"
 
 [project.scripts]
 pinlens = "pinlens:main"
+pinlens-setup = "setup_pinlens:main"
 
 [tool.setuptools]
-py-modules = ["pinlens", "playbooks"]
+py-modules = ["pinlens", "playbooks", "setup_pinlens"]
 
 [project.urls]
 Homepage = "https://thecoder201061.github.io/pinlens-mcp/"
