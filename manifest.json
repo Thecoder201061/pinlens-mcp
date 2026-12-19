@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "pinlens-mcp",
   "display_name": "PinLens MCP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plan Pinterest searches, compare images and turn visual references into design tokens.",
   "author": {"name": "Thecoder201061"},
   "server": {

@@ -166,7 +166,7 @@ def describe(rgb, width, height, source, colors):
     output = io.BytesIO()
     rgb.save(output, "JPEG", quality=88)
     rgb.thumbnail((200, 200))
-    indexed = rgb.quantize(colors=colors)
+    indexed = rgb.quantize(colors=colors, kmeans=1)
     palette = indexed.getpalette()
     swatches = []
     for count, index in sorted(indexed.getcolors(), reverse=True):
@@ -174,7 +174,7 @@ def describe(rgb, width, height, source, colors):
         swatches.append({"hex": "#" + color.hex().upper(),
                          "percent": round(100 * count / (rgb.width * rgb.height), 2)})
     report = {"source": source, "width": width, "height": height, "palette": swatches,
-              "method": "Approximate median cut, first frame, white matte, assumed sRGB."}
+              "method": "Median cut with k-means refinement, first frame, white matte, assumed sRGB."}
     return [json.dumps(report), Image(data=output.getvalue(), format="jpeg")]
 
 
@@ -295,13 +295,13 @@ def reference_brief(project: str) -> str:
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="PinLens • default transport is MCP stdio")
-    parser.add_argument("--version", action="version", version="PinLens 1.0.0")
+    parser.add_argument("--version", action="version", version="PinLens 1.0.1")
     parser.add_argument("--doctor", action="store_true", help="Check local configuration offline")
     parser.add_argument("--skills", action="store_true", help="List skill names")
     args = parser.parse_args()
     if args.doctor:
         root = os.getenv("PINLENS_IMAGE_DIR")
-        print(json.dumps({"version": "1.0.0", "skills": len(design_skill()["skills"]),
+        print(json.dumps({"version": "1.0.1", "skills": len(design_skill()["skills"]),
                           "search": "token present, unverified" if os.getenv("PINTEREST_ACCESS_TOKEN") else "link_only",
                           "image_dir_ready": bool(root and Path(root).is_dir())}, indent=2))
     elif args.skills:

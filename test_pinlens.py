@@ -76,6 +76,19 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                                  {"hex": "#000000", "percent": 75})
                 pair = await client.call_tool("check_contrast", dict(foreground="#000000", background="#FFFFFF"))
                 self.assertEqual(pair.structuredContent["ratio"], 21)
+                for name, args in [
+                    ("design_skill", {"name": "type-direction"}),
+                    ("layout_map", {"source": "sample.png"}),
+                    ("get_pin", {"pin_id": "123"}),
+                    ("compare_references", {"sources": ["sample.png", "sample.png"]}),
+                    ("audit_palette", {"colors": ["#000000", "#ffffff"]}),
+                    ("export_tokens", {"surface": "#ffffff", "ink": "#000000",
+                                       "accent": "#000000", "on_accent": "#ffffff"}),
+                ]:
+                    response = await client.call_tool(name, args)
+                    self.assertFalse(response.isError, name)
+                prompt = await client.get_prompt("reference_brief", {"project": "Poster"})
+                self.assertIn("Poster", prompt.messages[0].content.text)
 
 
 class Studio(unittest.TestCase):
@@ -103,3 +116,17 @@ class Studio(unittest.TestCase):
         self.assertEqual(p.get_pin("12")["status"], "link_only")
         with self.assertRaises(ValueError):
             p.get_pin("../")
+
+    def test_poster_accent_survives_antialiasing(self):
+        from PIL import ImageDraw
+        im = Image.new("RGB", (400, 500), "#F8EDCF")
+        draw = ImageDraw.Draw(im)
+        draw.ellipse((94, 148, 410, 464), "#EC4826")
+        draw.ellipse((0, 187, 360, 547), "#20211C")
+        draw.rectangle((0, 367, 360, 500), "#20211C")
+        for r in range(82, 171, 11):
+            draw.arc((180-r, 367-r, 180+r, 367+r), 180, 360, fill="#F8EDCF", width=6)
+        draw.ellipse((116, 303, 244, 431), "#F1BB49")
+        report = json.loads(p.describe(im, 400, 500, "test", 6)[0])
+        values = [bytes.fromhex(c["hex"][1:]) for c in report["palette"]]
+        self.assertTrue(any(r > 215 and g < 100 and b < 65 for r, g, b in values))
