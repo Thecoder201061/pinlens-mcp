@@ -19,11 +19,15 @@ with sync_playwright() as pw:
     for i,name in enumerate(['Palette','Layout','Contrast']):
         page.get_by_text(name, exact=True).first.click()
         page.locator('.studio').screenshot(path='/tmp/tab%d.png'%i)
+    page.get_by_role("button", name="Cleveland").click()
+    assert "landscape prints" in page.locator("#example").inner_text()
+    page.get_by_role("button", name="Both").click()
+    assert "both NASA and Cleveland" in page.locator("#example").inner_text()
     for w in [320,390,768,960,1280]:
         page.set_viewport_size({'width':w,'height':800})
         print(w,page.evaluate("document.body.scrollWidth"))
         assert page.evaluate("document.body.scrollWidth")<=w
-        assert page.locator('.cards a').count()==6
+        assert page.locator('.cards a').count()==7
     browser.close()
 from PIL import Image
 frames = [Image.open(f"/tmp/tab{i}.png").convert("RGB") for i in range(3)]

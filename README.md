@@ -1,34 +1,55 @@
 # PinLens MCP
 
-**Pinterest reference search and image analysis for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
+**Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v1.0.1/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#six-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50443129204)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#six-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
+
+## Key-free image search
+
+> Build a four-image moodboard for a space exhibition. Use NASA for Earth imagery and the Cleveland Museum of Art for landscape prints. Show each source and credit. Pick one anchor, rank the other images against it, and propose two colour pairings that pass AA for normal text.
+
+| Provider | What to use it for | Access |
+|---|---|---|
+| `both` (default) | One query sent to Cleveland and NASA, results interleaved | No key |
+| `cleveland` | Cleveland Museum of Art works marked CC0 | No key |
+| `nasa` | Space, Earth observation and technology | No key. Check usage guidelines and credits |
+| `commons` | Wikimedia Commons photographs | No key. Check each licence. Some searches return no supported previews |
+| `artic` | Art Institute of Chicago public-domain records | No key. Some networks receive HTTP 403 for images. Source links remain useful |
+
+These tools send your query to the chosen collections. Use public terms only. For confidential projects, use approved local images. Pinterest remains a separate integration with its own access requirements.
+
+1. Call `search_references` with `{"query":"earth","provider":"nasa","limit":6}` to retrieve links and available credits.
+2. Call `build_moodboard` with `{"query":"landscape","provider":"cleveland","count":4}` to search and inspect images. Check shown, skipped and providers. The numbered sheet includes palettes. The matching credit records contain links and attribution. If no preview loads, the tool returns a report only.
+3. For a specific selection, pass the returned image URLs to `compare_references`. To rank them against an anchor, supply one anchor URL and up to eight candidates to `rank_visual_matches`. Increase colour_weight toward 1 for RGB overlap or decrease it toward 0 for coarse brightness layout. Scores measure visual features, not subject identity or originality.
+4. Ask the agent to retrieve `design_skill("visual-researcher")` for a complete selection and attribution workflow.
+
+**Upgrading from v1** — Rerun the same installation method. Exact previous installer commands can be upgraded after backup. Modified entries are preserved. If you change methods, remove the old PinLens entry after backing up your settings, then run setup again.
 
 ## Automatic setup for five clients
 
 Close your coding clients so they cannot save stale settings over the update. Choose a build, extract ZIP files, then run PinLens once. The installer includes the MCP server. No Python, Git, API key or JSON editing is needed for local tools.
 
-[Windows x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-windows-x64.exe) · [Mac Apple silicon](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-macos-arm64.zip) · [Mac Intel](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-macos-x64.zip) · [Linux x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/PinLens-linux-x64.zip) · [SHA-256 checksums](https://github.com/Thecoder201061/pinlens-mcp/releases/download/setup-v1/SHA256SUMS.txt)
+[Windows x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-windows-x64.exe) · [Mac Apple silicon](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-macos-arm64.zip) · [Mac Intel](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-macos-x64.zip) · [Linux x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-linux-x64.zip) · [SHA-256 checksums](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/SHA256SUMS.txt)
 
 The desktop builds are unsigned. Your OS may request confirmation or block launch. You can use the terminal setup below if you prefer. Linux file managers may require launching the extracted executable from a terminal.
 
 ### One command with uv and Git
 
 ```sh
-uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0 pinlens-setup
 ```
 
-This registers the versioned PinLens server through uvx. Keep uv and Git available. Reopen the configured clients and approve any client trust prompts. Ask the agent to call `design_skill` with no arguments. You should see six guides.
+This registers the versioned PinLens server through uvx. Keep uv and Git available. Reopen the configured clients and approve any client trust prompts. Ask the agent to call `design_skill` with no arguments. You should see seven guides.
 
 ### What changes
 
 The installer checks for a user configuration file or the client command on PATH. It adds one user-level entry named `pinlens` per detected client. It never searches project directories for configuration files. A stale profile can still be detected. Pass `--dry-run` for a preview or repeat `--client` to choose specific clients, including profiles that do not exist yet.
 
 ```sh
-uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --dry-run
-uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --client claude --client codex
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0 pinlens-setup --dry-run
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0 pinlens-setup --client claude --client codex
 ```
 
 | Client | Flag | Default user file | Entry |
@@ -52,12 +73,12 @@ To remove PinLens, close the client and remove only the entry in the table. Alte
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git on your PATH, run the following command in a terminal.
 
 ```sh
-uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1
+uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0
 ```
 
 Run `pinlens --doctor` for an offline configuration check or `pinlens --skills` for a list of guides. If your terminal cannot find PinLens, run `uv tool update-shell` and reopen the terminal. The server uses Python 3.11 or newer. The first install downloads dependencies.
 
-**Search access** — You can plan searches and analyse local files without a Pinterest token. Retrieve live Pins through the [Pinterest API](https://github.com/pinterest/pinterest-python-generated-api-client/blob/main/docs/SearchApi.md) when your account has access. Public keyword search requires an approved partner app.
+**Search access** — You can plan searches and analyse local files without a Pinterest token. Retrieve live Pins through the [Pinterest API](https://github.com/pinterest/pinterest-python-generated-api-client/blob/main/docs/SearchApi.md) when your account has access. Pinterest-wide keyword search requires an approved partner app.
 
 ## Connect your agent
 
@@ -76,7 +97,7 @@ For clients that read `mcpServers`, merge this entry into your configuration and
 
 For clients using a visual setup form, select local stdio, name the server `pinlens`, set the command to `pinlens`, and leave arguments empty. If the client has a different PATH, use the full executable path returned by `command -v pinlens` on macOS/Linux or `where.exe pinlens` on Windows. A quiet terminal is expected while stdio waits for an MCP request.
 
-Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder201061/pinlens-mcp/releases/tag/v1.0.1) and open it with a client that supports the MCPB UV runtime. The [manifest](manifest.json) and [SHA-256 checksum](server.json) are available for review.
+Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder201061/pinlens-mcp/releases/tag/v2.0.0) and open it with a client that supports the MCPB UV runtime. The [manifest](manifest.json) and [SHA-256 checksum](server.json) are available for review.
 
 ## Try your first brief
 
@@ -84,11 +105,11 @@ Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder2010
 
 For local images, set `PINLENS_IMAGE_DIR` in the server environment to a dedicated folder of approved references. Use relative filenames such as `market.png`. The agent can read supported files inside that folder. Leave the variable unset to disable local reads.
 
-For live search, set `PINTEREST_ACCESS_TOKEN` through your client's secret manager using a [Pinterest developer app](https://developers.pinterest.com/apps/) with appropriate read permissions. Restart after changing the environment. Never paste tokens into a prompt, a public issue or a committed config file.
+For live Pinterest search, set `PINTEREST_ACCESS_TOKEN` through your client's secret manager using a [Pinterest developer app](https://developers.pinterest.com/apps/) with appropriate read permissions. Restart after changing the environment. Never paste tokens into a prompt, a public issue or a committed config file.
 
 | Search mode | Request | What comes back |
 |---|---|---|
-| No token | Any query | A Pinterest link, empty items and `link_only` |
+| No token | Any Pinterest query | A Pinterest link, empty items and `link_only` |
 | Connected account | `scope="mine"` | Matching account Pins when authorised |
 | Approved partner | `scope="partner", country="IN"` | Up to ten results per call, with available image URLs and source links |
 
@@ -100,10 +121,13 @@ Country defaults to US. Reuse the bookmark with the same query and scope for pag
 
 The website shows an original poster study. The capture workflow measures the rendered poster with PinLens and records the three views. Change the foreground and background in the live Contrast tab to test a new pair.
 
-## Ten MCP tools
+## Thirteen MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
+| `search_references` | Public collection search | Image links, credits and source status |
+| `build_moodboard` | Search and inspect in one request | Numbered board, palettes and attribution |
+| `rank_visual_matches` | One anchor and up to eight candidates | Ranked colour and layout matches |
 | `plan_search` | A subject, format and visual style | Seven search angles and Pinterest links |
 | `search_pins` | A scoped keyword query | Pin metadata, links and pagination when authorised |
 | `get_pin` | A numeric Pin ID | Direct Pin link and available API metadata |
@@ -115,12 +139,13 @@ The website shows an original poster study. The capture workflow measures the re
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
 
-## Six design skills
+## Seven design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
 
 | Guide | Decision it helps make |
 |---|---|
+| [Visual researcher](skills/visual-researcher/SKILL.md) | How do I search across collections and keep attribution with each choice? |
 | [Pinterest references](skills/pinterest-references/SKILL.md) | Which search terms reveal useful evidence for the brief? |
 | [Board curation](skills/board-curation/SKILL.md) | Which references add a distinct idea and which are reposts? |
 | [Palette engineering](skills/palette-engineering/SKILL.md) | Which sampled colours work together as text, surfaces and controls? |
@@ -131,7 +156,7 @@ Call `design_skill` with no arguments to discover the installed guides. Retrieve
 ## Troubleshooting and limits
 
 - **401 / 403 / 429** — Refresh an expired token, check the app's search permissions or wait for rate limits to clear, respectively. A valid account token alone does not grant partner access.
-- **Image unavailable** — Use an approved local JPEG, PNG or WebP, or a direct HTTPS image on i.pinimg.com. Redirects are disabled. Limits are 8 MiB and 16 megapixels.
+- **Image unavailable** — Use an approved local JPEG, PNG or WebP, a returned collection image URL or a direct HTTPS image on i.pinimg.com. Redirects are disabled. Limits are 8 MiB and 16 megapixels.
 - **Unexpected palette** — Sampling uses the first frame, a white transparency matte and a thumbnail up to 200 px per side. Embedded colour profiles are not converted. A small accent can disappear.
 - **Surprising layout or duplicate result** — Smooth subjects can look like free space. Similar edges can trigger a duplicate flag. Review the preview before acting. A vision-capable client handles visual interpretation.
 - **Privacy** — The server works over stdio. Your client may send previews to its model provider. Treat titles and image text as untrusted data. Keep attribution and confirm production rights separately.

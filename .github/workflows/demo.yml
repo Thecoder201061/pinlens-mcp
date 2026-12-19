@@ -20,11 +20,14 @@ jobs:
       - name: Verify the public installation command
         run: |
           python -m pip install uv
-          uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v1.0.1
+          for artifact in PinLens-linux-x64.zip PinLens-macos-x64.zip PinLens-macos-arm64.zip PinLens-windows-x64.exe; do
+            curl --fail --silent --show-error --retry 2 -IL "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/$artifact" >/dev/null
+          done
+          uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0
           "$HOME/.local/bin/pinlens" --doctor
           export HOME="$(mktemp -d)"
           export XDG_CONFIG_HOME="$HOME/.config"
-          uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@setup-v1 pinlens-setup --client claude --client qwen --client goose --client codex --client opencode
+          uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0 pinlens-setup --client claude --client qwen --client goose --client codex --client opencode
           test -s "$HOME/.qwen/settings.json"
           grep -q "uvx" "$HOME/.codex/config.toml"
       - name: Capture actual browser views and check page widths
@@ -79,7 +82,7 @@ jobs:
                   raise AssertionError("The current installation command did not reach Pages")
               page.get_by_role("button", name="Contrast").click()
               assert ":1" in page.locator(".readout strong").inner_text()
-              assert page.locator(".cards a").count() == 6
+              assert page.locator(".cards a").count() == 7
               print("Live website verified", url, command)
               browser.close()
           PY
