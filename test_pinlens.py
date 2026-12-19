@@ -64,7 +64,12 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 13)
+                self.assertEqual(len((await client.list_tools()).tools), 15)
+                dna = await client.call_tool("extract_design_dna", {"source": "sample.png", "regions": [{"label": "A", "role": "headline", "box": [0, 0, .5, .5]}]})
+                self.assertFalse(dna.isError)
+                plan_dna = await client.call_tool("build_design_blueprint", {"dna": dna.structuredContent})
+                self.assertFalse(plan_dna.isError)
+                self.assertIn("--display", plan_dna.structuredContent["css"])
                 plan = await client.call_tool("plan_search", dict(subject="tea", format="box", style="ink"))
                 self.assertFalse(plan.isError)
                 search = await client.call_tool("search_pins", {"query": "tea"})
@@ -93,7 +98,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 7)
+        self.assertEqual(len(p.design_skill()["skills"]), 8)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)

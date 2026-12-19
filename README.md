@@ -121,7 +121,13 @@ Country defaults to US. Reuse the bookmark with the same query and scope for pag
 
 The website shows an original poster study. The capture workflow measures the rendered poster with PinLens and records the three views. Change the foreground and background in the live Contrast tab to test a new pair.
 
-## Thirteen MCP tools
+## Design DNA preview
+
+These two new tools and the eighth skill require this source checkout. The v2.0.0 downloads above predate them. Run `python -m pip install .` then `python -m examples.build_design` from the repository root. Open the printed file URL to see a poster study translated into a workshop page. The same folder contains the reference, measurements and proposed tokens.
+
+Read the [agent workflow](skills/design-dna/SKILL.md) or call `design_skill` with `{"name":"design-dna"}`. Follow the [runnable Python example](examples/build_design.py) to pass the structured extraction into the blueprint tool. Labels and boxes come from the caller. Font identity and audience reactions require independent evidence.
+
+## Fifteen MCP tools
 
 | Tool | Use it for | Output |
 |---|---|---|
@@ -137,14 +143,17 @@ The website shows an original poster study. The capture workflow measures the re
 | `check_contrast` | Two opaque sRGB HEX values | Contrast ratio and AA text checks |
 | `audit_palette` | 2–12 distinct colours | Every pair ranked by contrast |
 | `export_tokens` | Surface, ink, accent and on-accent | CSS variables, JSON and text contrast warnings |
+| `extract_design_dna` | Image and optional labelled boxes | Colour shares, tonal zones, alignments, gaps and text proportions |
+| `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
 | `design_skill` | An optional skill name | Catalogue or full instructions |
 
-## Seven design skills
+## Eight design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
 
 | Guide | Decision it helps make |
 |---|---|
+| [Design DNA](skills/design-dna/SKILL.md) | How do I turn measured references into a tested original design? |
 | [Visual researcher](skills/visual-researcher/SKILL.md) | How do I search across collections and keep attribution with each choice? |
 | [Pinterest references](skills/pinterest-references/SKILL.md) | Which search terms reveal useful evidence for the brief? |
 | [Board curation](skills/board-curation/SKILL.md) | Which references add a distinct idea and which are reposts? |

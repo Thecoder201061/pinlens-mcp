@@ -9,6 +9,7 @@ from typing import Literal
 from urllib.parse import urlencode, urlsplit
 
 import httpx
+from design_dna import Region, extract, propose
 from discovery import discover, public_image, HEADERS
 from mcp.server.fastmcp import FastMCP, Image
 from PIL import Image as Raster, ImageOps
@@ -278,6 +279,24 @@ def export_tokens(surface: str, ink: str, accent: str, on_accent: str) -> dict[s
 
 
 @mcp.tool()
+def extract_design_dna(source: str, regions: list[Region] | None = None,
+                       colors: int = 6) -> dict[str, object]:
+    """Measure colour shares, tonal zones and optional labelled [x,y,w,h] fractional boxes.
+    Supply visible line counts for text. Use inspect_reference first to identify regions.
+    """
+    return extract(*load_rgb(source), regions or [], colors)
+
+
+@mcp.tool()
+def build_design_blueprint(dna: dict[str, object], surface: str | None = None,
+                           accent: str | None = None) -> dict[str, object]:
+    """Pass the structured extract_design_dna result. Optionally override surface/accent HEX.
+    Get proposed responsive CSS, text contrast checks and traceable type and margin decisions.
+    """
+    return propose(dna, check_contrast, export_tokens, surface, accent)
+
+
+@mcp.tool()
 def design_skill(name: str = "") -> dict[str, object]:
     """List bundled design skills or retrieve detailed instructions by exact name."""
     from playbooks import GUIDES
@@ -364,19 +383,19 @@ def reference_brief(project: str) -> str:
     """Guide an agent from project constraints to an attributed, testable design spec."""
     return (f"Brief: {project}\nRead design_skill('pinterest-references'). Plan queries, "
             "report search scope, compare permitted images and distinguish measurements from proposals. "
-            "Consult specialist skills as needed. Return evidence, tokens, layout and unresolved risks.")
+            "Read design_skill('design-dna') for extraction and implementation. Return evidence, tokens, layout and unresolved risks.")
 
 
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="PinLens • default transport is MCP stdio")
-    parser.add_argument("--version", action="version", version="PinLens 2.0.0")
+    parser.add_argument("--version", action="version", version="PinLens 2.1.0")
     parser.add_argument("--doctor", action="store_true", help="Check local configuration offline")
     parser.add_argument("--skills", action="store_true", help="List skill names")
     args = parser.parse_args()
     if args.doctor:
         root = os.getenv("PINLENS_IMAGE_DIR")
-        print(json.dumps({"version": "2.0.0", "skills": len(design_skill()["skills"]),
+        print(json.dumps({"version": "2.1.0", "skills": len(design_skill()["skills"]),
                           "search": "token present, unverified" if os.getenv("PINTEREST_ACCESS_TOKEN") else "link_only",
                           "image_dir_ready": bool(root and Path(root).is_dir())}, indent=2))
     elif args.skills:

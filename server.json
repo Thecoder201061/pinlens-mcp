@@ -6,12 +6,12 @@
     "url": "https://github.com/Thecoder201061/pinlens-mcp",
     "source": "github"
   },
-  "version": "2.0.0",
+  "version": "2.1.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb",
-      "fileSha256": "91d9399dc4a013b43e667630f3918370da496287f8da6b4e3e20f60a74756c4a",
+      "identifier": "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/pinlens.mcpb",
+      "fileSha256": "7985881750355e57628cb291e684157d9c28b72182ba123a844ae18a730e939a",
       "transport": {
         "type": "stdio"
       }

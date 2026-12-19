@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "pinlens-mcp",
   "display_name": "PinLens MCP",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Search public collections, build moodboards and rank visual matches with Pinterest tools.",
   "author": {"name": "Thecoder201061"},
   "server": {
