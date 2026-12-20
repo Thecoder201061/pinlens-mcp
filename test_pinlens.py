@@ -65,6 +65,20 @@ class Wire(unittest.IsolatedAsyncioTestCase):
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
                 self.assertEqual(len((await client.list_tools()).tools), 28)
+                async def read_guide(**args):
+                    response = await client.call_tool("design_skill", args)
+                    self.assertFalse(response.isError)
+                    return response.structuredContent
+
+                index = await read_guide(name="design-dna", section="index")
+                slug = "mobile-event-heading"
+                self.assertIn(slug, [s["id"] for s in index["sections"]])
+                snippet = await read_guide(name="design-dna", section=slug)
+                self.assertTrue(snippet["instructions"].startswith("## Mobile event heading"))
+                core = await read_guide(name="design-dna", section="core")
+                self.assertNotIn("## Calibration workshop", core["instructions"])
+                matches = await read_guide(query="mobile event heading")
+                self.assertIn(slug, [s["section"] for s in matches["matches"]])
                 for agent in ("Layout","Colour"):
                     posted = await client.call_tool("studio_post", dict(board="atlas", agent=agent,
                         kind="reference", title="Test", image="sample.png"))
@@ -128,7 +142,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 13)
+        self.assertEqual(len(p.design_skill()["skills"]), 15)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)

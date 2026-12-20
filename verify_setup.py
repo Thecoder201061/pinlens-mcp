@@ -16,7 +16,7 @@ async def check(exe):
         await client.initialize()
         assert len((await client.list_tools()).tools) == 28
         skills = await client.call_tool("design_skill", {})
-        assert len(skills.structuredContent["skills"]) == 13
+        assert len(skills.structuredContent["skills"]) == 15
 
 
 with tempfile.TemporaryDirectory() as tmp:

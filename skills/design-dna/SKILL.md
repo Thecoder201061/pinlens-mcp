@@ -5,6 +5,8 @@ description: Measure reference images, annotate typography and geometry, compare
 
 # Design DNA extraction and implementation
 
+For a short run, request this guide with `section="core"`. Use `section="index"` to choose a worked case. Calibration data is illustrative. Use verified project inputs for client work.
+
 Use for reference-led posters, identities, interfaces, campaigns and moodboards. Work in two passes. First document what is visible. Then derive a small set of decisions that serve the new project. A request for analysis ends at the evidence report. When asked to build, implement the result in the target project and verify it.
 
 For Studio, read evidence-extraction before marking boxes. Publish reviewed inputs through studio_extract to make the geometry visible. Retrieve design_knowledge by topic and keep the limitation with each principle. For presentation, follow client-presentation. Once the reviewer approves an exact target, compile_design_system provides the starter. Use visual-debugger to compare the starter and the actual page separately.
@@ -162,3 +164,837 @@ Read the proposal before applying it.
 6. Inspect at 320, 390, 768 and 1440 CSS pixels, then at 200% zoom. Check overflow, clipped marks, long words, missing images, fallback fonts, focus visibility and every link. Retest keyboard navigation. Record any untested environment explicitly.
 7. Capture the rendered candidate where available. Re-run extraction on the screenshot with fresh boxes. Compare the intended alignment, relative hierarchy and text pairings. If the gutter drifted, inspect wrapper padding before editing font size. If the action disappears, test isolation and contrast before increasing saturation.
 8. Return the working artifact, source ledger, evidence-backed rules, changed files, measured checks, rejected ideas and unresolved assumptions. Never claim user testing, font verification or browser checks that did not happen.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+
+### extract_design_dna
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `source` | string | required |
+| `regions` | list of Region or null | `null` |
+| `colors` | integer | `6` |
+
+Keep original_px separate from sample_px. Geometry uses the former. cells_quiet_to_busy uses grayscale variation on the latter.
+
+### build_design_blueprint
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `dna` | object | required |
+| `surface` | string or null | `null` |
+| `accent` | string or null | `null` |
+
+Read type_ratio_observed and shared_left_percent before attributing display_rem or gutter_vw to a source. Null means a fallback was needed.
+
+## Calibration workshop
+
+Each exercise isolates a single measurement. All dimensions are oriented pixels. These controls use synthetic swatches and hypothetical annotations. The blocks stand for visible objects. They do not contain real letterforms. Use the named tool on the working file after replacing the exercises with actual geometry.
+
+To reproduce the flat-colour controls, set PINLENS_IMAGE_DIR to a fresh temporary folder and create the following files there. Keep test fixtures out of customer folders.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from PIL import Image
+import os
+
+workspace = TemporaryDirectory()
+root = Path(workspace.name)
+os.environ["PINLENS_IMAGE_DIR"] = str(root)
+day = Image.new("RGB", (400,400), "#FFF8EC")
+day.paste("#192725", (0,200,400,400))
+day.paste("#F4B547", (0,0,40,400))
+day.save(root / "day.png")
+spot = Image.new("RGB", day.size, "white")
+spot.paste("#ED0000", (200,200,204,204))
+spot.save(root / "spot.png")
+fog = Image.new("RGB", day.size, "#DDDDDD")
+fog.paste("#EEEEEE", (0,200,400,400))
+fog.save(root / "fog.png")
+Image.new("RGB", day.size, "white").save(root / "paper.png")
+```
+
+## Mobile event heading
+
+When the title wraps, should its full block height drive the scale? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.08,
+        0.05,
+        0.8,
+        0.24
+      ],
+      "lines": 2
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.08,
+        0.34,
+        0.7,
+        0.08
+      ],
+      "lines": 2
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "left"
+      ]
+    ],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "y",
+        "pixels": 20.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    48.0,
+    16.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 3.0,
+    "display_rem": 3.0,
+    "gutter_vw": 8,
+    "shared_left_percent": 8
+  }
+}
+```
+
+**Decision.** Compare per-line heights. The headline occupies 12% per line and the supporting text occupies 4%. Keep 3 as a candidate cap and try a narrower fallback.
+
+**If the result is ambiguous.** Count rendered lines after font loading. A forced line break may add empty space.
+
+## Poster bleed
+
+Can a full-bleed title and an inset body share a gutter? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.0,
+        0.0,
+        1.0,
+        0.28
+      ],
+      "lines": 1
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.09,
+        0.31,
+        0.82,
+        0.1
+      ],
+      "lines": 2
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "center_x"
+      ]
+    ],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "y",
+        "pixels": 12.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    112.0,
+    20.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 5.6000000000000005,
+    "display_rem": 5,
+    "gutter_vw": 6,
+    "shared_left_percent": null
+  }
+}
+```
+
+**Decision.** The left edges differ. Keep the title bleed as an intentional exception. The compiler default is only a proposal.
+
+**If the result is ambiguous.** Inspect other blocks for a repeated text guide. Do not average the two left edges.
+
+## Overlapping cover
+
+Is the negative distance between title and body useful as a spacing token? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.06,
+        0.08,
+        0.78,
+        0.3
+      ],
+      "lines": 2
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.06,
+        0.34,
+        0.65,
+        0.12
+      ],
+      "lines": 3
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "left"
+      ]
+    ],
+    "pair_gaps": []
+  },
+  "line_heights_px": [
+    60.0,
+    16.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 3.75,
+    "display_rem": 3.75,
+    "gutter_vw": 6,
+    "shared_left_percent": 6
+  }
+}
+```
+
+**Decision.** Overlapping boxes do not yield a positive pair gap. Check whether there is real glyph collision or whether the boxes contain internal leading.
+
+**If the result is ambiguous.** Redraw tight bounds. If collision survives, separate the layers at narrow widths.
+
+## Parallel columns
+
+When do we have measurable horizontal separation? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.05,
+        0.1,
+        0.37,
+        0.18
+      ],
+      "lines": 2
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.55,
+        0.12,
+        0.39,
+        0.18
+      ],
+      "lines": 3
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "x",
+        "pixels": 52.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    36.0,
+    24.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 1.5,
+    "display_rem": 1.5,
+    "gutter_vw": 6,
+    "shared_left_percent": null
+  }
+}
+```
+
+**Decision.** The two boxes overlap vertically. Their 13% horizontal gap is 52 pixels at this size. On phones the reading sequence matters more than that absolute distance.
+
+**If the result is ambiguous.** Verify that these are companions and not unrelated page elements that happen to align.
+
+## Optical correction
+
+Can the tool report a shared alignment when the numeric positions differ? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.07,
+        0.05,
+        0.72,
+        0.12
+      ],
+      "lines": 1
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.08,
+        0.25,
+        0.6,
+        0.15
+      ],
+      "lines": 3
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "left"
+      ]
+    ],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "y",
+        "pixels": 32.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    48.0,
+    20.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 2.4,
+    "display_rem": 2.4,
+    "gutter_vw": 6,
+    "shared_left_percent": null
+  }
+}
+```
+
+**Decision.** An edge difference of exactly 1% qualifies for the geometry tolerance. Rounded-left matching in the blueprint is a separate rule. Record both results.
+
+**If the result is ambiguous.** Check the actual glyph side bearings before snapping either edge.
+
+## Overstated title
+
+How should an extreme hierarchy transfer into a small reading interface? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.1,
+        0.04,
+        0.8,
+        0.42
+      ],
+      "lines": 1
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.1,
+        0.54,
+        0.7,
+        0.06
+      ],
+      "lines": 3
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "left"
+      ]
+    ],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "y",
+        "pixels": 32.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    168.0,
+    8.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 21.0,
+    "display_rem": 5,
+    "gutter_vw": 10,
+    "shared_left_percent": 10
+  }
+}
+```
+
+**Decision.** The 21-fold ratio is real for the supplied boxes. The proposed cap of 5 rem deliberately limits transfer. Try 3 rem as a counterexample using identical copy.
+
+**If the result is ambiguous.** Check whether the tiny text belongs to a caption. Reclassify only when the content supports the new role.
+
+## Small editorial title
+
+What happens if the intended headline is smaller than the body? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.06,
+        0.1,
+        0.4,
+        0.04
+      ],
+      "lines": 1
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.06,
+        0.2,
+        0.75,
+        0.24
+      ],
+      "lines": 3
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [
+      [
+        "title",
+        "text",
+        "left"
+      ]
+    ],
+    "pair_gaps": [
+      {
+        "pair": [
+          "title",
+          "text"
+        ],
+        "axis": "y",
+        "pixels": 24.0
+      }
+    ]
+  },
+  "line_heights_px": [
+    16.0,
+    32.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 0.5,
+    "display_rem": 1.5,
+    "gutter_vw": 6,
+    "shared_left_percent": 6
+  }
+}
+```
+
+**Decision.** The 0.5 ratio may reflect deliberate understatement. The 1.5 rem minimum is a web proposal. Preserve subtlety with weight or position if the brief calls for it.
+
+**If the result is ambiguous.** Look for a separate primary title outside this crop. Revisit the role assignment before changing scale.
+
+## Diagonal separation
+
+Can two diagonal boxes define a vertical rhythm? Pass the following arguments to extract_design_dna, then pass its result as dna to build_design_blueprint.
+
+```json
+{
+  "source": "day.png",
+  "regions": [
+    {
+      "role": "headline",
+      "label": "title",
+      "box": [
+        0.03,
+        0.04,
+        0.3,
+        0.16
+      ],
+      "lines": 1
+    },
+    {
+      "role": "body",
+      "label": "text",
+      "box": [
+        0.54,
+        0.65,
+        0.42,
+        0.1
+      ],
+      "lines": 2
+    }
+  ]
+}
+```
+
+Fields to compare across both responses
+
+```json
+{
+  "geometry": {
+    "aligned_within_one_percent": [],
+    "pair_gaps": []
+  },
+  "line_heights_px": [
+    64.0,
+    20.0
+  ],
+  "proposal": {
+    "type_ratio_observed": 3.1999999999999997,
+    "display_rem": 3.2,
+    "gutter_vw": 6,
+    "shared_left_percent": null
+  }
+}
+```
+
+**Decision.** Both projections are separated. The empty pair-gap list is expected. Do not invent horizontal or vertical spacing from the diagonal distance.
+
+**If the result is ambiguous.** Measure another pair with overlapping projections, or mark the relation as compositional balance.
+
+## Recover a small accent
+
+A four-by-four marker is surrounded by white. Can it be retained?
+
+```json
+{
+  "source": "spot.png"
+}
+```
+
+Expected observations
+
+```json
+{
+  "samples": [
+    {
+      "hex": "#FFFFFF",
+      "percent": 99.99
+    },
+    {
+      "hex": "#ED0000",
+      "percent": 0.01
+    }
+  ],
+  "quietest": {
+    "row": 1,
+    "column": 1,
+    "mean_gray": 255.0,
+    "variation": 0.0
+  },
+  "proposal": {
+    "tokens": {
+      "surface": "#FFFFFF",
+      "ink": "#ED0000",
+      "accent": "#ED0000",
+      "on-accent": "#FFFFFF"
+    },
+    "added_colors": [],
+    "avoid_normal_text": []
+  }
+}
+```
+
+**Decision.** The accent covers 16 of 160000 pixels. Its 0.01% share does not describe importance. Verify which state or label it marks.
+
+**If the result is ambiguous.** If a larger image loses the dot on downsampling, inspect the original at full size and document the sampling method.
+
+## Resolve a low-contrast family
+
+Can adjacent pale surfaces support text on each other?
+
+```json
+{
+  "source": "fog.png"
+}
+```
+
+Expected observations
+
+```json
+{
+  "samples": [
+    {
+      "hex": "#DDDDDD",
+      "percent": 50.0
+    },
+    {
+      "hex": "#EEEEEE",
+      "percent": 50.0
+    }
+  ],
+  "quietest": {
+    "row": 1,
+    "column": 1,
+    "mean_gray": 221.0,
+    "variation": 0.0
+  },
+  "proposal": {
+    "tokens": {
+      "surface": "#DDDDDD",
+      "ink": "#000000",
+      "accent": "#EEEEEE",
+      "on-accent": "#000000"
+    },
+    "added_colors": [
+      "#000000"
+    ],
+    "avoid_normal_text": [
+      "accent_on_surface"
+    ]
+  }
+}
+```
+
+**Decision.** Check added_colors. A neutral introduced by the proposal must be tagged as generated. Keep the measured samples available for backgrounds.
+
+**If the result is ambiguous.** Use a deliberate override and compare body contrast in the rendered product.
+
+## Handle a blank frame
+
+Does a flat sample establish a style or composition?
+
+```json
+{
+  "source": "paper.png"
+}
+```
+
+Expected observations
+
+```json
+{
+  "samples": [
+    {
+      "hex": "#FFFFFF",
+      "percent": 100.0
+    }
+  ],
+  "quietest": {
+    "row": 1,
+    "column": 1,
+    "mean_gray": 255.0,
+    "variation": 0.0
+  },
+  "proposal": {
+    "tokens": {
+      "surface": "#FFFFFF",
+      "ink": "#000000",
+      "accent": "#000000",
+      "on-accent": "#FFFFFF"
+    },
+    "added_colors": [
+      "#000000"
+    ],
+    "avoid_normal_text": []
+  }
+}
+```
+
+**Decision.** One swatch and sixteen equally quiet cells do not establish a focal point. Leave type and margin attribution unknown.
+
+**If the result is ambiguous.** Confirm that the file decoded correctly, then inspect another frame or an approved image with visible detail.
+
+## Separate area from function
+
+How should equally common swatches be ordered?
+
+```json
+{
+  "source": "day.png"
+}
+```
+
+Expected observations
+
+```json
+{
+  "samples": [
+    {
+      "hex": "#192725",
+      "percent": 45.0
+    },
+    {
+      "hex": "#FFF8EC",
+      "percent": 45.0
+    },
+    {
+      "hex": "#F4B547",
+      "percent": 10.0
+    }
+  ],
+  "quietest": {
+    "row": 1,
+    "column": 2,
+    "mean_gray": 249.0,
+    "variation": 0.0
+  },
+  "proposal": {
+    "tokens": {
+      "surface": "#192725",
+      "ink": "#FFF8EC",
+      "accent": "#F4B547",
+      "on-accent": "#192725"
+    },
+    "added_colors": [],
+    "avoid_normal_text": []
+  }
+}
+```
+
+**Decision.** A tie is broken by RGB ordering. The first colour is a deterministic default. Inspect where copy actually sits before accepting a surface.
+
+**If the result is ambiguous.** Request an explicit override if the customer has a documented brand colour.
+
+## Recalculate before accepting a blueprint
+
+Use these checks against the same oriented frame. The numerical result can be exactly right for the wrong annotation. Keep the semantic review separate from arithmetic.
+
+```python
+from pinlens import extract_design_dna, build_design_blueprint
+
+def audit_boxes(source, regions):
+    result = extract_design_dna(source, regions)
+    width, height = result["original_px"]
+    for r in result["annotated"]["regions"]:
+        x,y,w,h = r["box"]
+        expected = [round(width*w,2), round(height*h,2)]
+        if expected != r["size_px"]:
+            raise ValueError("Check the annotation frame")
+        if r["role"] in {"headline","body"}:
+            expected_line = height*h/r["lines"]
+            if abs(expected_line-r["height_per_line_px"]) > .0001:
+                raise ValueError("Check line count or rounding")
+    return result, build_design_blueprint(result)
+```
+
+When the ratio is stable but the design still feels crowded, inspect line length, ascender clearance and neighboring shape contrast. If the issue appears only after changing languages, keep the same hierarchy and revisit measure and fallback metrics before changing the grid.
+
+A bounding-box diagram is a map of selected rectangles. It cannot convey photographic depth or actual glyph silhouettes. On the customer page, pair the diagram with the intended change and one test. Send the reviewer to the original board for any source imagery that may be inspected in that setting.

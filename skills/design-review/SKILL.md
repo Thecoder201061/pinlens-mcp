@@ -60,3 +60,62 @@ If a correction was expected but no change is visible, verify the build, selecte
 A screenshot does not inherit its direction's approval. Review the exact target again. Confirm the latest review ID before handing files to the next agent. The ZIP contains the original handoff, client-review.html, design-system.json, components.css, prototype.html and debug.html. Share only the reviewed customer document externally when authorized. It excludes image binaries. Inspect the source list and notes for sensitive information before sharing.
 
 Report the board, direction, screenshot ID, review ID, passed checks, untested devices and any remaining risk. If the next revision is worse, retain the previous files and document the specific regression.
+
+## Interpret changes across viewports
+
+Keep a separate predecessor chain for each viewport. A 320-pixel screenshot belongs with a 320-pixel baseline captured at the same device scale and content state. Equal dimensions alone are insufficient. Verify text, open panels, scroll offset and font loading too.
+
+| Observation | Possible cause | Next check |
+|---|---|---|
+| Diff covers the whole page | Theme or font changed | Compare variables and loaded typefaces |
+| Region is one pixel wide | Border or rasterization | Inspect original CSS and a full-size crop |
+| Intended area is identical | Cached route or hidden override | Confirm the served build and winning rule |
+| Tiny percentage with a missing decimal | Small but meaningful change | Compare the actual content string |
+| Large percentage with identical structure | Photography replacement | Compare bounding boxes independently |
+| Top area unchanged but lower content moves | Earlier component height changed | Inspect accumulated vertical offsets |
+
+## Check version identity before export
+
+```python
+def same_approval(before, after):
+    if before.get("review",{}).get("status") != "approved":
+        return False
+    if after.get("review",{}).get("status") != "approved":
+        return False
+    return all(before.get(k) == after.get(k) for k in ("board","target")) and (
+        before["review"]["id"] == after["review"]["id"]
+    )
+```
+
+If the target changes while you are preparing a handoff, stop combining files. Retrieve the latest status. A new approval on the same card can supersede an earlier review note. Preserve the exact review ID alongside the export.
+
+## Respond to a withdrawal
+
+Stop preparing new material from that target. Identify any local exports by board, target and review ID. Mark them superseded in the delivery log. If the customer asks for a replacement, use the newly approved target and describe the material change without repeating the private review discussion.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+
+### studio_revision
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `direction` | integer | required |
+| `agent` | string | required |
+| `title` | string | required |
+| `image` | string | required |
+| `note` | string | required |
+| `previous` | integer | `0` |
+
+The returned id identifies a new review target. previous connects two screenshot cards. Mark the first capture with previous zero.
+
+### studio_handoff
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `target` | integer | required |
+
+Read review.status and review.note. A newly approved direction never grants approval to its screenshot.

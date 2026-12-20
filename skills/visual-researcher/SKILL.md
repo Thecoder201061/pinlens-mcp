@@ -22,3 +22,61 @@ Start with a decision that the board must support. For a botanical identity, “
 ## Handoff
 
 Return a numbered table with provider, title, author, source URL, reported licence, design job, adaptation and uncertainty. Add one rejected option and a reason. For the orchid example, use a print to guide line weight, a photo for natural colour variation and an unrelated editorial layout for spacing. Specify an original illustration brief. Stop once the remaining references repeat existing lessons.
+
+## Separate search coverage from design coverage
+
+Maintain a row per provider with query, provider status, returned item count, usable previews, retained evidence IDs and unanswered question. A provider with many results can still contribute zero useful evidence. A failed provider means coverage is incomplete.
+
+Use a short query on a broad source before adding specialized vocabulary. For an astronomy poster try surface features in an image collection and a separate historical engraving query in a museum collection. Do not assume a single query serves both libraries.
+
+```python
+from collections import Counter
+
+def provider_summary(result):
+    counts = Counter(item["provider"] for item in result.get("items",[]))
+    return [{"provider":name,"status":state,"returned":counts[name]}
+            for name,state in result["providers"].items()]
+
+assert provider_summary({"providers":{"nasa":"empty"},"items":[]})[0]["returned"] == 0
+```
+
+Read the result as coverage of returned metadata. Only a successful preview inspection can support a visual claim. An unavailable image does not establish anything about the underlying artwork.
+
+## Reconcile two searches
+
+1. Put both result sets in one ledger keyed by canonical artwork page and creator.
+2. Mark exact URL repeats and inspect similar grayscale signatures separately.
+3. Keep the preferred attribution and record crops or alternate reproductions as children of the same work.
+4. Assign each surviving image to a specific design decision.
+5. Build a contact sheet only from the retained subset so that numbers remain stable.
+6. Compare the best candidate against an opposite treatment. If the opposite solves the brief equally well, explain the deciding trade-off.
+
+## Handle partial boards
+
+If the contact sheet omits a preview, reconcile credits by position rather than by original search order. Preserve the source row for future inspection. If none load, report provider status and search phrases. Do not replace missing evidence with generated descriptions.
+
+For a handoff to board-curation, include one line explaining which criterion each tile changes, one counterexample, and a list of any blocked source or reuse questions.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+
+### search_references
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `query` | string | required |
+| `provider` | both, commons, artic, cleveland, nasa | `"both"` |
+| `limit` | integer | `6` |
+
+Review providers individually. items is an interleaved result list for both. Review source and licence separately.
+
+### build_moodboard
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `query` | string | required |
+| `provider` | both, commons, artic, cleveland, nasa | `"both"` |
+| `count` | integer | `4` |
+
+Parse the JSON text before looking for an optional second image. The number shown can be less than requested.

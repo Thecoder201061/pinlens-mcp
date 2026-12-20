@@ -312,15 +312,71 @@ def build_design_blueprint(dna: dict[str, object], surface: str | None = None,
     return propose(dna, check_contrast, export_tokens, surface, accent)
 
 
+def guide_sections(text):
+    """Index level-two headings outside fenced snippets. IDs follow the heading text."""
+    entries = {}
+    fence = None
+    starts = []
+    offset = 0
+    for line in text.splitlines(keepends=True):
+        match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if match:
+            mark = match[1]
+            if not fence:
+                fence = mark
+            elif mark.startswith(fence) and not line[match.end():].strip():
+                fence = None
+        if not fence and line.startswith("## "):
+            starts.append((offset,line[3:].strip()))
+        offset += len(line)
+    for index,(pos,title) in enumerate(starts):
+        end = starts[index+1][0] if index+1<len(starts) else len(text)
+        key = re.sub(r"[^a-z0-9]+","-",title.lower()).strip("-") or "section"
+        slug = key
+        n = 1
+        while slug in entries:
+            n += 1
+            slug = f"{key}-{n}"
+        entries[slug] = (title,text[pos:end].strip())
+    return entries
+
+
 @mcp.tool()
-def design_skill(name: str = "") -> dict[str, object]:
-    """List bundled design skills or retrieve detailed instructions by exact name."""
+def design_skill(name: str = "", section: str = "", query: str = "") -> dict[str, object]:
+    """List guides, read one, or use section='index' then a section ID. Query searches section text.
+    Use section='core' to skip exercises. Without a name, query searches across all skills. A search returns locators, not the full manuals."""
     from playbooks import GUIDES
+    if name and name not in GUIDES:
+        raise ValueError("Call design_skill without a name to list guides.")
+    if section and (not name or query.strip()):
+        raise ValueError("Use a section with a guide name and no search query.")
+    if query.strip():
+        words = set(re.findall(r"\w+",query.casefold()))
+        if not words or len(query)>160:
+            raise ValueError("Use a search phrase up to 160 characters.")
+        hits = []
+        for guide in ([name] if name else sorted(GUIDES)):
+            for slug,(title,body) in guide_sections(GUIDES[guide]).items():
+                terms = set(re.findall(r"\w+",body.casefold()))
+                if words <= terms:
+                    score = len(words & set(re.findall(r"\w+",title.casefold())))
+                    hits.append(dict(name=guide,section=slug,title=title,title_matches=score))
+        hits.sort(key=lambda hit:-hit["title_matches"])
+        return {"matches":hits[:20],"total":len(hits)}
     if not name:
         return {"skills": {k: v.split("description: ", 1)[1].splitlines()[0] for k, v in GUIDES.items()}}
-    if name not in GUIDES:
-        raise ValueError("Call design_skill with no name to list choices.")
-    return {"name": name, "instructions": GUIDES[name]}
+    if not section:
+        return {"name": name, "instructions": GUIDES[name]}
+    if section == "core":
+        return {"name":name,"section":"core",
+                "instructions":GUIDES[name].partition("\n## Calibration workshop")[0].rstrip()}
+    entries = guide_sections(GUIDES[name])
+    if section == "index":
+        return {"name":name,"sections":[dict(id=k,title=t,lines=len(s.splitlines()))
+                                        for k,(t,s) in entries.items()]}
+    if section not in entries:
+        raise ValueError("Unknown section. Request section='index' for this guide.")
+    return {"name":name,"section":section,"instructions":entries[section][1]}
 
 
 @mcp.tool()
@@ -405,7 +461,7 @@ def reference_brief(project: str) -> str:
     """Guide an agent from project constraints to an attributed, testable design spec."""
     return (f"Brief: {project}\nRead design_skill('pinterest-references'). Plan queries, "
             "report search scope, compare permitted images and distinguish measurements from proposals. "
-            "Read design_skill('design-dna') for extraction and implementation. Return evidence, tokens, layout and unresolved risks.")
+            "Read design_skill('design-dna',section='core') for extraction and implementation. Return evidence, tokens, layout and unresolved risks.")
 
 
 def main():

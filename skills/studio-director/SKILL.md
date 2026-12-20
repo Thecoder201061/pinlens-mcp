@@ -65,3 +65,83 @@ Ask a different available reviewer to inspect without seeing the preferred recom
 Prototype the strongest two routes with identical real copy. Capture at narrow and wide sizes when the environment permits. Post the screenshots as reference cards with related set to their direction ID. Summarise changes using measurements. Retain the strongest version until a revision improves its target without breaking another requirement. Stop after two unsuccessful revisions.
 
 Finish with a done card stating the chosen direction, supporting card IDs, rejected alternative, implementation rules and remaining uncertainty. Report what was tested. Never claim human preference from heuristics alone.
+
+## Recover a stalled research session
+
+Read all pages of the activity stream before creating more work. Match claim.meta.task to the original task and done.meta.related to the same ID. A progress card records activity only. A claim records assignment only. Neither establishes completion.
+
+```python
+def outstanding(cards):
+    tasks = {c["id"]:c["title"] for c in cards if c["kind"]=="task"}
+    claims = {c["meta"]["task"]:c["agent"] for c in cards if c["kind"]=="claim"}
+    complete = {c["meta"].get("related") for c in cards if c["kind"]=="done"}
+    return [(key,title,claims.get(key)) for key,title in tasks.items() if key not in complete]
+```
+
+Ask the actual worker for a status update when appropriate. If a task has been abandoned, create a new task linked to the old one. Do not overwrite the original history. Validate completion against the deliverable because local names are self-reported.
+
+## Merge contradictory findings
+
+When the layout researcher requests more whitespace and the content reviewer requests another section, hold width and priority constant. Compare a progressively disclosed detail against a full-width section. Measure which required information is lost or hidden. State the decision maker and the test still needed.
+
+If both variants preserve utility, prefer the one with fewer exceptional rules. If the content cannot be hidden, test reordering before shrinking type. Document rejected variations using related IDs.
+
+## Close a studio session
+
+Write a final done card for the task, including selected evidence IDs, proposal target, review state, unresolved issues and test location. Keep pending approval explicit. Report the next command or tool for the returning agent. Do not include localhost credentials, private paths or tokens.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+
+### studio_post
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `agent` | string | required |
+| `kind` | task, progress, reference, idea, critique, blocked, done | required |
+| `title` | string | required |
+| `detail` | string | `""` |
+| `source` | string | `""` |
+| `image` | string | `""` |
+| `related` | integer | `0` |
+
+The returned id is persistent. Put related on follow-up cards. Do not send signed URLs, secrets or private notes.
+
+### studio_claim
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `agent` | string | required |
+
+Check status for empty or claimed. A claim is atomic. Recover abandoned work with a new linked task.
+
+### studio_read
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `after` | integer | `0` |
+
+While more is true pass cursor as after. Store the cursor only after processing every returned card.
+
+### studio_research
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `board` | string | required |
+| `lanes` | list of Lane | required |
+
+Read results per focus. Parallel workers report provider status, cards and failures. These are collection searches, not external agent launches.
+
+### design_skill
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `name` | string | `""` |
+| `section` | string | `""` |
+| `query` | string | `""` |
+
+Call with section index to locate a procedure. Use query alone for cross-guide search, then supply name and section to read a match.

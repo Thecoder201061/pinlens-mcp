@@ -2,7 +2,7 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#thirteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#fifteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
@@ -14,7 +14,7 @@ Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if n
 uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna python -I -m setup_pinlens
 ```
 
-Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has thirteen guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
+Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has fifteen guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
 
 Append `--dry-run` to preview paths without writing client settings. Use `--client codex --client cursor` for a subset. Rerun after installing a new client. The command checks user profiles and known executable names on PATH. Old profile folders can still be detected. Each successful edit of an existing file creates a private adjacent backup. Keep backups private because settings can contain credentials. A conflicting PinLens entry or invalid configuration is skipped and reported. Other clients continue. A nonzero exit can indicate partial success. To undo, remove the pinlens entry or restore the printed backup if the file has not changed since.
 
@@ -286,17 +286,39 @@ For text recognition install the optional Tesseract executable and language data
 | `suggest_regions` | Flat layouts and optional local OCR | Numbered preview, normalized blocks, text and hierarchy hints |
 | `extract_design_dna` | Image and optional labelled boxes | Colour shares, tonal zones, alignments, gaps and text proportions |
 | `build_design_blueprint` | Extraction and optional HEX overrides | Responsive CSS, contrast checks and proposed design rules |
-| `design_skill` | An optional skill name | Catalogue or full instructions |
+| `design_skill` | Optional name, section or query | Catalogue, instructions, section index or search results |
 
-## Thirteen design skills
+## Fifteen design skills
 
 Call `design_skill` with no arguments to discover the installed guides. Retrieve one by its exact folder name. Clients with prompt support can also start with `reference_brief`. Each folder includes a standalone SKILL.md for hosts that load skills directly.
+
+### Load only what the agent needs
+
+Start with the core workflow. Read the calibration setup before replaying a case. Use these JSON arguments with `design_skill` on the preview branch.
+
+| Task | Arguments |
+|---|---|
+| Read the workflow up to the workshop | `{"name":"design-dna","section":"core"}` |
+| List headings, section IDs and line counts | `{"name":"design-dna","section":"index"}` |
+| Prepare the example images | `{"name":"design-dna","section":"calibration-workshop"}` |
+| Check an annotated mobile heading | `{"name":"design-dna","section":"mobile-event-heading"}` |
+| Find matching sections across guides | `{"query":"contrast"}` |
+| Search within one guide | `{"name":"type-direction","query":"baseline"}` |
+| Read the full manual | `{"name":"client-presentation"}` |
+
+Search matches all words in one section, ignores case and ranks heading matches first. It returns up to 20 locations and the total count. Use the returned name and section in a separate call. Keep queries within 160 characters. Guides without workshops return the full text for `core`.
+
+The workshops use synthetic images, supplied boxes, sample copy and simulated debugger reports. Verify customer reactions with people and layout fixes in the running app. Run `python -m unittest test_skill_guides` to check the embedded manuals, tool argument names and offline examples.
+
+### Choose a guide
 
 | Guide | Decision it helps make |
 |---|---|
 | [Evidence extraction](skills/evidence-extraction/SKILL.md) | What can the pixels support, and what is an interpretation? |
 | [Client presentation](skills/client-presentation/SKILL.md) | How do I present one decision and separate customer and engineering material? |
 | [Visual debugger](skills/visual-debugger/SKILL.md) | How do I test a layout repair and verify it in the actual application? |
+| [Creative reasoning](skills/creative-reasoning/SKILL.md) | How do I develop distinct directions and test the riskiest assumption? |
+| [Design compilation](skills/design-compilation/SKILL.md) | How do I turn an approved direction into tokens, responsive CSS and acceptance checks? |
 | [Design review](skills/design-review/SKILL.md) | How do I compare revisions and build from a specific approval? |
 | [Studio director](skills/studio-director/SKILL.md) | How do clients share work, develop alternatives and review evidence? |
 | [Design DNA](skills/design-dna/SKILL.md) | How do I turn measured references into a tested original design? |

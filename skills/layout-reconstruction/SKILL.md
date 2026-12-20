@@ -24,3 +24,61 @@ A 1080 px portrait with margins of 72 px, six columns and 24 px gaps yields 136 
 ## Deliver and verify
 
 Return a normalized block table, proposed pixel geometry, intentional differences from the source, a crop plan per ratio and the first likely failure. Check 320 px, the target viewport and a wide layout when building for web. Test real copy, a longer translation and enlarged text. For print, obtain trim and bleed from the printer. Keep unknown safe zones explicit. Do not present estimated measurements as original design files.
+
+## Reconstruct constraints from two views
+
+Use two captures of the same state. Verify that the text, language, zoom and sidebar state match. Measure the edge of the content box rather than the full browser frame. Keep a separate record of the viewport width and the containing block width.
+
+| Observation | First hypothesis | Competing explanation | Test |
+|---|---|---|---|
+| Margin stays near 24px | Fixed padding | Clamped fluid padding at its minimum | Inspect an intermediate width |
+| Content width stops growing | Maximum width | Fixed-width parent | Measure both parent and child |
+| Action moves below price | Wrap driven by content | Explicit layout breakpoint | Replace price with a much longer string |
+| Image changes proportion | Responsive crop | New asset for mobile | Compare distinctive edges and source files |
+| Footer jumps upward | Content collapsed | Late font load | Wait for fonts and compare the same state |
+
+```python
+from math import floor
+
+def track_count(container, pad, gap, minimum):
+    if min(container,minimum) <= 0 or min(pad,gap) < 0:
+        raise ValueError("Invalid container geometry")
+    usable = container - 2*pad
+    if usable < minimum:
+        return 0
+    return floor((usable + gap)/(minimum + gap))
+
+assert track_count(632,24,24,280) == 2
+assert track_count(631,24,24,280) == 1
+```
+
+A zero means a single minimum-sized item does not fit. Reduce the intrinsic floor or switch the representation. Do not hide the overflowing edge. Check both sides of each predicted threshold with real text and keyboard navigation.
+
+## Produce the constraint table
+
+For each element provide its owner, parent, preferred span, minimum readable size, allowed wrap, order, crop behaviour and narrow fallback. Mark values from a single screenshot as proposals. When a fixed rail displaces critical copy, convert the rail into a labelled row and preserve the reading order.
+
+For print, replace viewport tests with output dimensions, trim, safe area and physical proof. Do not assign a press bleed from a screenshot. Confirm it with the production specification.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+
+### layout_map
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `source` | string | required |
+| `grid` | integer | `3` |
+
+Use cells[].row and column with a one-based origin. A smaller grid hides narrow gutters.
+
+### extract_design_dna
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `source` | string | required |
+| `regions` | list of Region or null | `null` |
+| `colors` | integer | `6` |
+
+Inspect aligned_within_one_percent and pair_gaps under annotated. Pair gaps are projected separations, not nearest-neighbour recommendations.
