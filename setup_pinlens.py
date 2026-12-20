@@ -10,24 +10,113 @@ import tempfile
 import tomllib
 import yaml
 
-CLIENTS = ("opencode", "claude", "codex", "qwen", "goose")
+REPO = "git+https://github.com/Thecoder201061/pinlens-mcp.git@"
+EDITORS = {"vscode": "Code", "vscode-insiders": "Code - Insiders", "vscodium": "VSCodium"}
+BINARIES = {
+    "opencode": ("opencode",), "claude": ("claude",), "codex": ("codex",),
+    "qwen": ("qwen",), "goose": ("goose",), "cursor": ("cursor", "cursor-agent"),
+    "gemini": ("gemini",), "kiro": ("kiro", "kiro-cli"), "copilot": ("copilot",),
+    "vscode": ("code",), "vscode-insiders": ("code-insiders",), "vscodium": ("codium",),
+    "zed": ("zed",), "antigravity": ("antigravity", "agy"),
+    "windsurf": ("windsurf",), "devin": ("devin",), "claude-desktop": (),
+}
+EXTENSIONS = {
+    "cline": ("saoudrizwan.claude-dev", "cline_mcp_settings.json"),
+    "roo": ("rooveterinaryinc.roo-cline", "mcp_settings.json"),
+    "kilo": ("kilocode.kilo-code", "mcp_settings.json"),
+}
+CLIENTS = (*BINARIES, *EXTENSIONS)
+
+
+def settings_root(home, cfg):
+    if os.name == "nt":
+        return Path(os.getenv("APPDATA") or home / "AppData/Roaming")
+    if sys.platform == "darwin":
+        return home / "Library/Application Support"
+    return cfg
 
 
 def profiles():
     home = Path.home()
     cfg = Path(os.getenv("XDG_CONFIG_HOME") or home / ".config")
+    apps = settings_root(home, cfg)
     oc = cfg / "opencode"
-    goose = cfg / "goose"
-    if os.name == "nt":
-        goose = Path(os.getenv("APPDATA") or home / "AppData/Roaming") / "Block/goose/config"
-    return {
+    goose = apps / "Block/goose/config" if os.name == "nt" else cfg / "goose"
+    zed = apps / "Zed" if os.name == "nt" else cfg / "zed"
+    if sys.platform == "darwin" and (home / ".zed/settings.json").is_file():
+        zed = home / ".zed"
+    ag = home / ".gemini/config/mcp_config.json"
+    legacy = home / ".gemini/antigravity/mcp_config.json"
+    result = {
         "opencode": Path(os.getenv("OPENCODE_CONFIG") or oc / (
             "opencode.jsonc" if (oc / "opencode.jsonc").exists() else "opencode.json")),
         "claude": Path(os.getenv("CLAUDE_CONFIG_DIR") or home) / ".claude.json",
         "codex": Path(os.getenv("CODEX_HOME") or home / ".codex") / "config.toml",
         "qwen": home / ".qwen/settings.json",
         "goose": goose / "config.yaml",
+        "cursor": home / ".cursor/mcp.json",
+        "gemini": home / ".gemini/settings.json",
+        "kiro": home / ".kiro/settings/mcp.json",
+        "copilot": Path(os.getenv("COPILOT_HOME") or home / ".copilot") / "mcp-config.json",
+        "zed": zed / "settings.json",
+        "antigravity": legacy if legacy.is_file() and not ag.exists() else ag,
+        "windsurf": home / ".codeium/windsurf/mcp_config.json",
+        "devin": (apps if os.name == "nt" else cfg) / "devin/mcp_config.json",
+        "claude-desktop": apps / "Claude/claude_desktop_config.json",
     }
+    for client, folder in EDITORS.items():
+        result[client] = apps / folder / "User/mcp.json"
+    return result
+
+
+def targets(selected=None):
+    paths = profiles()
+    home = Path.home()
+    extra = {
+        "claude": paths["claude"].parent / ".claude",
+        "kiro": home / ".kiro",
+        "antigravity": home / ".gemini/antigravity",
+        "gemini": home / ".gemini/GEMINI.md",
+    }
+    for client, path in paths.items():
+        marker = extra.get(client, path.parent)
+        if client == "claude" and os.getenv("CLAUDE_CONFIG_DIR"):
+            marker = path.parent
+        detected = path.is_file() or marker.exists() or any(shutil.which(b) for b in BINARIES[client])
+        if client in ("cursor", "windsurf"):
+            detected |= (paths["vscode"].parents[2] / client.capitalize() / "User").is_dir()
+        if (selected and client in selected) or (not selected and detected):
+            yield client, path
+    # Only touch existing extension settings folders. An editor alone does not imply an extension.
+    for host in [*EDITORS, "cursor", "windsurf"]:
+        if host in EDITORS:
+            user = paths[host].parent
+        else:
+            user = paths["vscode"].parents[2] / host.capitalize() / "User"
+        stores = [user]
+        if (user/"profiles").is_dir():
+            stores.extend(p for p in sorted((user/"profiles").glob("*")) if p.is_dir() and not p.is_symlink())
+        for root in stores:
+            if host in EDITORS and root != user and (root/"mcp.json").is_file():
+                if not selected or host in selected:
+                    yield host, root/"mcp.json"
+            for client, (identifier, filename) in EXTENSIONS.items():
+                path = root/"globalStorage"/identifier/"settings"/filename
+                if (not selected or client in selected) and (path.is_file() or path.parent.is_dir()):
+                    yield client, path
+
+
+def release_source():
+    # uv writes the resolved Git commit into PEP 610 metadata for VCS installs.
+    from importlib import metadata
+    try:
+        record = json.loads(metadata.distribution("pinlens-mcp").read_text("direct_url.json") or "{}")
+        commit = record.get("vcs_info", {}).get("commit_id", "")
+        if re.fullmatch("[a-f0-9]{40}", commit) and record.get("url","").removesuffix(".git") == REPO[4:-5]:
+            return REPO + commit
+    except (metadata.PackageNotFoundError, AttributeError, ValueError, TypeError):
+        pass
+    return REPO + "v2.1.0"
 
 
 def unique(pairs):
@@ -90,6 +179,52 @@ def insert_yaml(text, entry, existing):
     return text[:i] + block + text[i:]
 
 
+def upgrade_launcher(client, original, previous, entry):
+    """Replace only recognized installer fields. The caller validates the full parsed document."""
+    if previous.keys() != entry.keys():
+        return original
+    fields = {"command", "args", "cmd"}
+    if any(previous[k] != entry[k] for k in previous if k not in fields):
+        return original
+    if client == "goose":
+        root = yaml.compose(original, Loader=yaml.SafeLoader)
+        for name in ("extensions", "pinlens"):
+            root = next(v for k, v in root.value if k.value == name)
+        changes = []
+        for k, v in root.value:
+            if k.value not in fields:
+                continue
+            start, end = v.start_mark.index, v.end_mark.index
+            value = json.dumps(entry[k.value])
+            if isinstance(v, yaml.SequenceNode) and not v.flow_style:
+                start = original.index(":", k.end_mark.index, start) + 1
+                value = " " + value + "\n" + " " * v.end_mark.column
+            changes.append((start, end, value))
+    elif client == "codex":
+        start = re.search(r"(?m)^\[mcp_servers\.pinlens\]\s*$", original)
+        if not start:
+            return original
+        changes = []
+        for k in fields & previous.keys():
+            value = json.dumps(previous[k], ensure_ascii=False)
+            i = original.find(value, start.end())
+            if i == -1:
+                return original
+            changes.append((i,i+len(value),json.dumps(entry[k], ensure_ascii=False)))
+    else:
+        decoder = json.JSONDecoder()
+        masked = clean_jsonc(original)
+        for match in re.finditer(r'"pinlens"\s*:\s*(?=\{)', masked):
+            i = match.end()
+            value, end = decoder.raw_decode(masked, i)
+            if value == previous:
+                return original[:i] + json.dumps(entry) + original[end:]
+        return original
+    for i,j,replacement in sorted(changes, reverse=True):
+        original = original[:i]+replacement+original[j:]
+    return original
+
+
 def plan(client, original, command):
     entry = {"command": command[0], "args": command[1:]}
     key = "mcpServers"
@@ -103,7 +238,13 @@ def plan(client, original, command):
             obj = yaml.load(s, Loader=Loader)
             return {} if obj is None else obj
     else:
-        if client == "opencode":
+        if client in EDITORS:
+            key, entry = "servers", dict(type="stdio", **entry)
+        elif client == "zed":
+            key = "context_servers"
+        elif client == "copilot":
+            entry = dict(type="local", tools=["*"], **entry)
+        elif client == "opencode":
             key, entry = "mcp", {"type": "local", "command": command, "enabled": True}
         def parse(s):
             return json.loads(clean_jsonc(s), object_pairs_hook=unique)
@@ -129,6 +270,22 @@ def plan(client, original, command):
                         and before.name == after.name
                         and re.fullmatch("[0-9a-f]{16}", before.parent.name)):
                     changes.append((before.parent.name, after.parent.name))
+            if command[1:2] == ["run"] and "--with" in command:
+                new_url = command[command.index("--with")+1]
+                old_args = (previous.get("command", [])[1:] if client == "opencode"
+                            else previous.get("args"))
+                if isinstance(old_args, list) and isinstance(exe, str):
+                    for old_url in old_args:
+                        if not isinstance(old_url, str) or not old_url.startswith(REPO):
+                            continue
+                        if not re.fullmatch(r"(?:v1[.]0[.]1|v2[.][01][.]0|feature/design-dna|[0-9a-f]{40})",
+                                            old_url[len(REPO):]):
+                            continue
+                        if old_args == ["--from", old_url, "pinlens"] and Path(exe).stem.lower() == "uvx":
+                            candidate = upgrade_launcher(client, original, previous, entry)
+                            if parse(candidate) == {**obj, key: {**siblings, "pinlens": entry}}:
+                                return candidate
+                        changes.append((old_url, new_url))
             if command[1:2] == ["--from"] and len(command) == 4:
                 changes.append((command[2].replace("@v2.0.0", "@v1.0.1"), command[2]))
             for old, updated in changes:
@@ -179,9 +336,10 @@ def apply(client, path, command, preview=False):
 
 def server_command(preview):
     if not getattr(sys, "frozen", False):
-        launcher = shutil.which("uvx")
+        launcher = shutil.which("uv")
         if launcher:
-            return [launcher, "--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0", "pinlens"]
+            return [launcher, "run", "--no-config", "--no-project", "--python", "3.12", "--with", release_source(),
+                    "python", "-I", "-m", "pinlens"]
         return [sys.executable, "-I", "-m", "pinlens"]
     import hashlib
     src = Path(sys.executable)
@@ -207,16 +365,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--client", action="append", choices=CLIENTS,
-                        help="Only configure selected client, creating missing settings. Repeatable.")
+                        help="Only configure selected clients. Extensions need existing settings folders.")
     options = parser.parse_args()
-    targets = {k: p for k, p in profiles().items() if
-               (k in options.client if options.client else p.exists() or shutil.which(k))}
-    if not targets:
+    destinations = list(targets(options.client))
+    missing = set(options.client or []) - {name for name, _ in destinations}
+    for name in sorted(missing):
+        print(f"{name}: skipped (no extension settings folder detected)")
+    if not destinations:
         print("No profiles detected. Use --client NAME to select one.")
         return 1
     command = server_command(options.dry_run)
-    failed = False
-    for name, path in targets.items():
+    failed = bool(missing)
+    for name, path in destinations:
         try:
             result = apply(name, path, command, options.dry_run)
         except FileExistsError:
@@ -224,6 +384,7 @@ def main():
         except (ValueError, OSError, yaml.YAMLError, TypeError, StopIteration, RecursionError):
             result, failed = "skipped (check file format, permissions or concurrent changes)", True
         print(f"{name}: {result} — {path}")
+    print(f"Checked {len(destinations)} profile(s).")
     if not options.dry_run:
         print("Restart configured clients to load PinLens.")
     return int(failed)

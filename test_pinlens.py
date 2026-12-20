@@ -61,10 +61,59 @@ class Wire(unittest.IsolatedAsyncioTestCase):
             im.paste("white", (0, 0, 25, 100))
             im.save(Path(folder) / "sample.png")
             params = StdioServerParameters(command=sys.executable, args=["-m", "pinlens"],
-                     env={"PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
+                     env={"PINLENS_STUDIO_DIR": folder, "PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 13)
+                self.assertEqual(len((await client.list_tools()).tools), 28)
+                async def read_guide(**args):
+                    response = await client.call_tool("design_skill", args)
+                    self.assertFalse(response.isError)
+                    return response.structuredContent
+
+                index = await read_guide(name="design-dna", section="index")
+                slug = "mobile-event-heading"
+                self.assertIn(slug, [s["id"] for s in index["sections"]])
+                snippet = await read_guide(name="design-dna", section=slug)
+                self.assertTrue(snippet["instructions"].startswith("## Mobile event heading"))
+                core = await read_guide(name="design-dna", section="core")
+                self.assertNotIn("## Calibration workshop", core["instructions"])
+                matches = await read_guide(query="mobile event heading")
+                self.assertIn(slug, [s["section"] for s in matches["matches"]])
+                for agent in ("Layout","Colour"):
+                    posted = await client.call_tool("studio_post", dict(board="atlas", agent=agent,
+                        kind="reference", title="Test", image="sample.png"))
+                    self.assertFalse(posted.isError)
+                routes = await client.call_tool("studio_directions", dict(board="atlas",
+                                                 brief="Poster", ids=[1,2]))
+                self.assertEqual(len(routes.structuredContent["directions"]), 3)
+                feed = await client.call_tool("studio_read", dict(board="atlas"))
+                self.assertEqual(feed.structuredContent["cursor"], 5)
+                concept = await client.call_tool("studio_propose", dict(board="atlas", agent="Lead",
+                    title="Calendar", inputs=[1,2], layout="Two columns", rationale="Align dates",
+                    risk="Wrapping", test="Check phone", surface="#ffffff", ink="#121212", accent="#443300"))
+                route = concept.structuredContent["id"]
+                rev = await client.call_tool("studio_revision", dict(board="atlas", direction=route,
+                    agent="Web", title="Desktop", image="sample.png", note="Desktop render"))
+                hand = await client.call_tool("studio_handoff", dict(board="atlas", target=rev.structuredContent["id"]))
+                self.assertEqual(hand.structuredContent["review"]["status"], "pending")
+                for tool,args in [
+                    ("design_knowledge",dict(query="reflow")),
+                    ("studio_extract",dict(board="atlas",agent="Lead",image="sample.png",title="Study",
+                                           observation="Two rectangular fields",transfer="Use a left rail")),
+                    ("compile_design_system",dict(board="atlas",target=route)),
+                    ("audit_rendered_design",dict(board="atlas",target=route))]:
+                    reply=await client.call_tool(tool,args)
+                    self.assertFalse(reply.isError,tool)
+                    if "target" in args:
+                        self.assertEqual(reply.structuredContent["review"]["status"],"pending")
+                auto = await client.call_tool("suggest_regions", {"source": "sample.png"})
+                self.assertEqual(auto.content[1].type, "image")
+                self.assertEqual(json.loads(auto.content[0].text)["ocr"]["status"], "off")
+                dna = await client.call_tool("extract_design_dna", {"source": "sample.png", "regions": [{"label": "A", "role": "headline", "box": [0, 0, .5, .5]}]})
+                self.assertFalse(dna.isError)
+                plan_dna = await client.call_tool("build_design_blueprint", {"dna": dna.structuredContent})
+                self.assertFalse(plan_dna.isError)
+                self.assertIn("--display", plan_dna.structuredContent["css"])
                 plan = await client.call_tool("plan_search", dict(subject="tea", format="box", style="ink"))
                 self.assertFalse(plan.isError)
                 search = await client.call_tool("search_pins", {"query": "tea"})
@@ -93,7 +142,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
 
 class Studio(unittest.TestCase):
     def test_tools(self):
-        self.assertEqual(len(p.design_skill()["skills"]), 7)
+        self.assertEqual(len(p.design_skill()["skills"]), 15)
         for name in p.design_skill()["skills"]:
             self.assertIn("name: " + name, p.design_skill(name)["instructions"])
         self.assertEqual(len(p.audit_palette(["#ffffff", "#000000", "#ff0000"])["pairs"]), 3)

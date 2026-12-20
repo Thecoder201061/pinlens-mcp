@@ -5,6 +5,8 @@ description: Find Pinterest design references, inspect colour and visual hierarc
 
 # Pinterest references
 
+## Start the research
+
 1. Restate audience, medium, dimensions, required copy, brand constraints and first read. Keep confidential names out of searches. Choose two contrasting directions if the brief is open.
 2. Call plan_search with subject, format, style and optional palette, material or adjacent field. Start broad and pick two unresolved decisions. Example for tea packaging — "tea carton", "botanical engraved packaging", "uncoated paper foil detail". Change one term per pass. Widen sparse searches. Change industry when results repeat.
 3. Call search_pins with scope partner for approved public search. Use mine only for an authorised request to search the connected account. If unavailable, use the search links or an allowed host web search scoped to site:pinterest.com/pin/. Label indexed results. Never claim a search link is a result. If no pixels are available, request an image or provide a clearly labelled search plan.
@@ -38,3 +40,75 @@ Call design_skill by exact name when the corresponding decision is open. Use boa
 A complete answer distinguishes what was searched, what was seen, what the tools measured and what the agent recommends. If the board lacks strong evidence in one area, name that gap and specify the next most informative query. Close with a small prototype test using the real content.
 
 When the brief permits other sources, consult design_skill("visual-researcher") and use search_references or build_moodboard for key-free collection results. Label those sources separately. Never send a private search term to another provider as a fallback.
+
+## Move from a vague word to a useful search
+
+Use the phrase the client gave you as a hypothesis. Change one dimension per search. Keep the exact query in the research log. Note when search terms were merely proposed.
+
+| Request | Structural pass | Surface pass | Adjacent pass |
+|---|---|---|---|
+| Expensive | quiet editorial watch spread | brushed steel specular macro | gallery accession label |
+| Playful | staggered type festival poster | cut paper shadow collage | playground wayfinding |
+| Calm | single column botanical journal | warm uncoated stock macro | Japanese garden path |
+| Fast | cropped diagonal sports cover | motion streak studio lighting | race timing dashboard |
+| Trustworthy | public service directory grid | neutral daylight portrait | museum information panel |
+| Handmade | uneven letterpress composition | woven selvage close-up | pottery maker mark |
+
+If a phrase returns mostly tutorials, add a deliverable such as print spread, packaging flat lay or finished campaign. If it returns generic templates, replace the mood word with a mechanism. If the results converge on one studio, add a production method from a different medium.
+
+## Inspect the response before acting
+
+Read status, scope and items before treating a request as a search. If there is no token, only the search link is available. If authenticated search fails, report the scope and avoid inferring there were zero matches. Do not switch from public search to a personal archive without a user request.
+
+```python
+def search_outcome(data):
+    if data.get("status") == "link_only":
+        return "Search plan only"
+    if data.get("status") != "ok":
+        return "Incomplete provider response"
+    usable = sum(bool(item.get("image")) for item in data.get("items",[]))
+    return f"{usable} preview candidates, inspection pending"
+```
+
+Follow the creator link where appropriate. Record whether a preview is a crop or repost. Retain the Pin ID separately from the artwork’s creator. Do not copy image captions into public copy without review.
+
+## End a search responsibly
+
+A reference is useful if it changes a design decision or demonstrates a constraint. Compare the last three accepted results. If their jobs are identical, stop or change the research question. If one phase is still unresolved, search precisely for the missing evidence and record why.
+
+## Tool contracts
+
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
+
+### plan_search
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `subject` | string | required |
+| `format` | string | required |
+| `style` | string | required |
+| `palette` | string | `""` |
+| `material` | string | `""` |
+| `adjacent` | string | `""` |
+
+Read searches and follow an appropriate goal. Never label a generated URL as a visited source.
+
+### search_pins
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `query` | string | required |
+| `scope` | partner, mine | `"partner"` |
+| `country` | string | `"US"` |
+| `limit` | integer | `8` |
+| `bookmark` | string | `""` |
+
+Check status before using items. link_only is a navigation aid. A returned bookmark is specific to the current search.
+
+### get_pin
+
+| Argument | Accepted shape | Required or default |
+|---|---|---|
+| `pin_id` | string | required |
+
+A numeric ID identifies the Pin. The reported source and image may be absent. A response with link_only contains no verified artwork.
