@@ -12,17 +12,72 @@
 section:not(.hero){border-top:1px solid #cecec3;padding:48px 0}h2{font-weight:500;font-size:clamp(34px,4vw,56px);letter-spacing:-.055em;margin-bottom:20px}.terminal{background:#24261f;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:12px;padding:15px 18px 15px 25px;margin:22px 0 12px}code{overflow-wrap:anywhere;font-size:15px}.copy{background:#eceadf;color:#222;padding:11px 18px}.copy:hover{color:white}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards a{padding:24px 22px;border:1px solid #d6d6cb;border-radius:10px}.cards a:hover{background:#eeede6;text-decoration:none}h3{font-size:22px;letter-spacing:-.04em;margin:20px 0 7px}.cards p,#install p{font-size:16px;max-width:760px}#install a{text-decoration:underline}footer{border-top:1px solid #cecec3}
 @media(max-width:950px){.hero{grid-template-columns:1fr;gap:40px;padding:44px 0}.studio{max-width:620px;width:100%}.cards{grid-template-columns:repeat(2,1fr)}h1{font-size:clamp(50px,10vw,80px)}}
 @media(max-width:560px){nav{gap:15px}nav a:nth-child(2){display:none}.studio{padding:12px}.stage{gap:7px}.tabs button{padding:8px 11px}.readout{padding:9px;gap:7px}.readout small{font-size:9px}.pair{font-size:10px}.pair b{width:14px;height:14px}.readout p{font-size:12px}.meta{font-size:9px}.terminal{align-items:flex-start;flex-direction:column;padding:16px}.cards{grid-template-columns:1fr}.actions{gap:15px}.note{font-size:10px}footer{font-size:12px}h1{font-size:12vw}.brand{font-size:21px}}
+#compare{scroll-margin:8px}
+#compare>p{max-width:none}
+.eyeline,.study-end{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyeline{font:12px monospace;text-transform:uppercase;letter-spacing:.09em;margin-bottom:24px}
+.eyeline span:first-child{color:#ad3015}
+#compare h2{margin-bottom:10px}
+.study-switch{gap:8px;margin:20px 0}
+.study-switch button{border:1px solid #c5c4ba}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.proof article{min-width:0;background:#ebeae1;border-radius:14px;padding:20px}
+.proof article+article{background:#20211c;color:#fffdf5}
+.proof h3,.proof h4{margin:0 0 15px;font:500 23px Arial;letter-spacing:-.04em}
+.proof h4{margin:17px 0 6px;font-size:21px}
+.proof p{font-size:16px;max-width:52ch;color:#4a4a42}
+.proof article+article p{color:#d4d4c8}
+.bill{position:relative;overflow:hidden;background:#f8edcf;color:#20211c;aspect-ratio:2.25;container-type:inline-size}
+.bill>*{position:absolute}
+.bill span,.bill b{font:600 3cqw Arial;left:7%;z-index:1}
+.bill span{top:15%;letter-spacing:.08em;text-transform:uppercase;font:2.3cqw monospace}
+.bill strong{font:bold 21cqw/1 Arial;letter-spacing:-.09em;top:21%;left:6%}
+.bill b{top:78%}
+.bill i{width:48%;aspect-ratio:1;background:#ec4826;border-radius:50%;right:-5%;top:-18%}
+.bill i:before{content:'';position:absolute;background:repeating-radial-gradient(circle,#20211c 0 1.25cqw,transparent 1.32cqw 2.35cqw);width:142%;height:142%;top:33%;right:5%;border-radius:50%}
+.bill i:after{content:'';position:absolute;width:20%;height:20%;background:#f1bb49;border-radius:50%;left:14%;top:94%}
+.draft{text-align:center}
+.draft>*:not(i){width:100%;left:0}
+.draft strong{font:normal 12cqw Georgia;top:36%;letter-spacing:0}
+.draft b{top:70%;color:#ec4826;font-weight:400}
+.draft i{width:24%;right:-2%;top:34%}
+.draft i:before{background:repeating-radial-gradient(circle,#20211c 0 .52cqw,transparent .6cqw 1.1cqw)}
+.study-end{font:14px/1.5 Arial;color:#54554a;margin-top:22px}
+.study-end a{color:#a33216;text-decoration:underline}
+#compare[data-study="1"] .final:after{content:'';position:absolute;inset:0 0 0 7%;border-left:1px dashed #14699b}
+#compare[data-study="2"] .bill:after{content:'Use warm colours';position:absolute;inset:auto 0 0;background:#10110f;color:white;padding:3%;font:3cqw monospace}
+#compare[data-study="2"] .final:after{content:'--ink: #20211C   /   --paper: #F8EDCF'}
+@media(prefers-reduced-motion:no-preference){.final i{animation:orbit-in 1.3s ease-out both}@keyframes orbit-in{from{transform:translate(10%,6%) rotate(-15deg)}}}
+@media(max-width:680px){.proof{grid-template-columns:1fr;gap:12px}.proof article{padding:15px}.eyeline{font-size:10px}.study-switch button{padding:8px;font-size:13px}#compare h2{font-size:36px}.proof h4{font-size:19px}}
 </style></head><body><main>
 <nav><a class="brand" href="#"><span class="mark"></span>PinLens</a><a href="#skills">Skills</a><a href="#install">Install</a><a href="https://github.com/Thecoder201061/pinlens-mcp">GitHub ↗</a></nav>
 <section class="hero"><div><span class="label">Visual research + MCP &nbsp; / &nbsp; v2.1.0</span>
 <h1>Turn references<br>into <em>decisions.</em></h1>
 <p>Search NASA and museum collections without an API key. Give your agent a brief and get a credited moodboard, visual matches and CSS colours.</p>
-<div class="actions"><a class="cta" href="#install">Install PinLens ↓</a><a href="#skills">Explore 15 skills ↗</a></div></div>
+<div class="actions"><a class="cta" href="#install">Install PinLens ↓</a><a href="#compare">Compare results ↗</a></div></div>
 <div class="studio"><div class="meta"><span>Interactive example</span><span>Study 01 / Orbit</span></div>
 <div class="tabs"><button aria-pressed="true">Palette</button><button aria-pressed="false">Layout</button><button aria-pressed="false">Contrast</button></div>
 <div class="stage"><div class="art"><svg viewBox="0 0 400 500" role="img" aria-label="Orbit exhibition poster with a red sun, black arcs and yellow centre">
 <rect width="400" height="500" fill="#F8EDCF"/><g fill="#20211C" font-family="Arial,sans-serif"><text x="19" y="99" font-size="106" font-weight="bold" letter-spacing="-8">Orbit</text><text x="347" y="49" font-size="22">01</text><text x="26" y="128" font-size="13" letter-spacing="2">STUDIES IN MOTION</text></g>
 <circle cx="252" cy="306" r="158" fill="#EC4826"/><path fill="#20211C" d="M0 500V367A180 180 0 0 1 360 367V500Z"/><g fill="none" stroke="#F8EDCF" stroke-width="6" id="arcs"></g><circle cx="180" cy="367" r="64" fill="#F1BB49"/><circle cx="180" cy="367" r="23" fill="#20211C"/></svg><div id="grid"></div></div><div class="readout" aria-live="polite"></div></div><div class="note">Local sample · select a tab to inspect the poster</div></div></section>
+<section id="compare" aria-labelledby="compare-title">
+<div class="eyeline"><span>PinLens MCP &nbsp; / &nbsp; Design study 01</span><span>Orbit &nbsp; • &nbsp; Exhibition poster</span></div>
+<h2 id="compare-title">One brief. <em>Two approaches.</em></h2>
+<p>“Create a poster for Orbit. Make the opening date easy to find.”</p>
+<div class="tabs study-switch" aria-label="Compare design decisions" role="group">
+<button aria-pressed="true">Colour</button><button aria-pressed="false">Hierarchy</button><button aria-pressed="false">Handoff</button>
+</div>
+<div class="proof" aria-live="polite">
+<article><h3>Without skills</h3>
+<div class="bill draft"><span>Studies in motion</span><strong>Orbit</strong><b>12 Jun — 30 Aug</b><i></i></div>
+<h4>3.26:1 &nbsp; Orange on cream</h4><p>The small date uses the poster’s accent colour. It falls below 4.5:1 for normal text.</p></article>
+<article><h3>With PinLens skills</h3>
+<div class="bill final"><span>Studies in motion</span><strong>Orbit</strong><b>12 Jun — 30 Aug</b><i></i></div>
+<h4>13.90:1 &nbsp; Ink on cream</h4><p>Dark ink carries the date. Orange stays in the artwork, where it can still draw the eye.</p></article>
+</div>
+<div class="study-end"><span>Illustrative designs · Date contrast measured with PinLens · No model benchmark</span>
+<a href="https://github.com/Thecoder201061/pinlens-mcp/blob/main/skills/palette-engineering/SKILL.md">Read the skill ↗</a></div>
+</section>
 <section id="install"><h2>Connect your coding agents.</h2>
 <p>Close your clients, download the installer and run it once. It detects OpenCode, Claude Code, Codex, Qwen Code and Goose, backs up existing settings and connects PinLens.</p>
 <div class="actions" style="flex-wrap:wrap;gap:10px;margin:24px 0"><a class="cta" href="https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/PinLens-windows-x64.exe">Windows x64 ↓</a><a class="cta" href="https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/PinLens-macos-arm64.zip">Mac · Apple silicon ↓</a><a class="cta" href="https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/PinLens-macos-x64.zip">Mac · Intel ↓</a><a class="cta" href="https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/PinLens-linux-x64.zip">Linux x64 ↓</a></div>
@@ -64,4 +119,20 @@ const briefs=['Build a four-image moodboard with PinLens using NASA Earth observ
 presets.forEach((b,i)=>b.onclick=()=>{presets.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#example').textContent=briefs[i]+' Include available source credits and licence notes. Rank images against the strongest composition, then test two colour pairs for text contrast.'});
 presets[0].click();
 $('#copyBrief').onclick=async()=>{const b=$('#copyBrief');try{await navigator.clipboard.writeText($('#example').textContent);b.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('#example'));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy brief',1800)};
+{
+ const study=document.querySelector('#compare'), buttons=[...study.querySelectorAll('button')];
+ const labels=[...study.querySelectorAll('h4,article p')], link=study.querySelector('.study-end a');
+ const rows=[
+ [...labels.map(x=>x.textContent),'palette-engineering'],
+ ['Centred title, small date','The circle competes with the date at the bottom. The title takes up 12% of the poster width in type size.',
+ 'A shared left edge','The title size scales to 21% of the width. The date and subtitle share a 7% inset, keeping the artwork to the right.','type-direction'],
+ ['A visual instruction','“Use warm colours” leaves the developer to choose the exact values and check each text pairing.',
+ 'Reusable CSS values','Assign the date to var(--ink) on var(--paper). Keep #EC4826 for the graphic and recheck the pair after any theme change.','design-compilation']];
+ buttons.forEach((b,i)=>b.onclick=()=>{
+   study.dataset.study=i;
+   buttons.forEach((x,k)=>x.setAttribute('aria-pressed',String(k===i)));
+   labels.forEach((x,k)=>x.textContent=rows[i][k]);
+   link.href='https://github.com/Thecoder201061/pinlens-mcp/blob/main/skills/'+rows[i][4]+'/SKILL.md';
+ });
+}
 </script></body></html>

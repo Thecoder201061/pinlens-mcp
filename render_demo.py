@@ -28,6 +28,16 @@ with sync_playwright() as pw:
         print(w,page.evaluate("document.body.scrollWidth"))
         assert page.evaluate("document.body.scrollWidth")<=w
         assert page.locator('.cards a').count()==15
+        for i in (1, 2, 0):
+            page.locator('.study-switch button').nth(i).click()
+            assert page.locator('#compare').get_attribute('data-study') == str(i)
+            assert page.evaluate('document.body.scrollWidth') <= w
+    for ink in ('#EC4826','#20211C'):
+        ratio = pinlens.check_contrast(ink,'#F8EDCF')['ratio']
+        assert f"{ratio:.2f}:1" in page.locator('.proof').inner_text()
+    page.emulate_media(reduced_motion="reduce")
+    page.add_style_tag(content="#compare{padding:40px 58px;width:1280px;position:absolute;left:0;top:0;z-index:4;background:#f8f7f1;min-height:800px}.proof p{font-size:17px}")
+    page.locator('#compare').screenshot(path='docs/comparison.png')
     browser.close()
 from PIL import Image
 frames = [Image.open(f"/tmp/tab{i}.png").convert("RGB") for i in range(3)]

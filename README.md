@@ -6,6 +6,10 @@
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
+**[Compare the same poster brief with and without PinLens skills](https://thecoder201061.github.io/pinlens-mcp/#compare)**
+
+In this worked example the orange date on cream measures 3.26:1. Moving the date to dark ink raises contrast to 13.90:1 and keeps the orange in the artwork. Switch between colour, hierarchy and handoff to inspect the decisions. The designs illustrate two approaches to one brief. Individual agents may produce different results.
+
 ## Install in all detected clients · v2.1.0
 
 Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if needed, then run this single line in PowerShell, macOS Terminal or a Linux shell.
