@@ -33,7 +33,7 @@ section:not(.hero){border-top:1px solid #cecec3;padding:48px 0}h2{font-weight:50
 .bill span{top:15%;letter-spacing:.08em;text-transform:uppercase;font:2.3cqw monospace}
 .bill strong{font:bold 21cqw/1 Arial;letter-spacing:-.09em;top:21%;left:6%}
 .bill b{top:78%}
-.bill i{width:48%;aspect-ratio:1;background:#ec4826;border-radius:50%;right:-5%;top:-18%}
+.bill i{width:48%;aspect-ratio:1;background:#ec4826;border-radius:50%;right:-23%;top:-18%}
 .bill i:before{content:'';position:absolute;background:repeating-radial-gradient(circle,#20211c 0 1.25cqw,transparent 1.32cqw 2.35cqw);width:142%;height:142%;top:33%;right:5%;border-radius:50%}
 .bill i:after{content:'';position:absolute;width:20%;height:20%;background:#f1bb49;border-radius:50%;left:14%;top:94%}
 .draft{text-align:center}
@@ -45,9 +45,9 @@ section:not(.hero){border-top:1px solid #cecec3;padding:48px 0}h2{font-weight:50
 .study-end{font:14px/1.5 Arial;color:#54554a;margin-top:22px}
 .study-end a{color:#a33216;text-decoration:underline}
 #compare[data-study="1"] .final:after{content:'';position:absolute;inset:0 0 0 7%;border-left:1px dashed #14699b}
-#compare[data-study="2"] .bill:after{content:'Use warm colours';position:absolute;inset:auto 0 0;background:#10110f;color:white;padding:3%;font:3cqw monospace}
-#compare[data-study="2"] .final:after{content:'--ink: #20211C   /   --paper: #F8EDCF'}
-@media(prefers-reduced-motion:no-preference){.final i{animation:orbit-in 1.3s ease-out both}@keyframes orbit-in{from{transform:translate(10%,6%) rotate(-15deg)}}}
+#compare[data-study="2"] .bill:after{content:'Use warm colours';position:absolute;inset:0 0 auto;background:#10110f;color:white;padding:3%;font:3cqw monospace}
+#compare[data-study="2"] .final:after{content:'--ink: #20211C   /   --paper: #F8EDCF';inset:0 0 auto}
+@media(prefers-reduced-motion:no-preference){.final i{animation:orbit-in 1.3s ease-out both}@keyframes orbit-in{from{transform:translate(10%,6%)}}}
 @media(max-width:680px){.proof{grid-template-columns:1fr;gap:12px}.proof article{padding:15px}.eyeline{font-size:10px}.study-switch button{padding:8px;font-size:13px}#compare h2{font-size:36px}.proof h4{font-size:19px}}
 </style></head><body><main>
 <nav><a class="brand" href="#"><span class="mark"></span>PinLens</a><a href="#skills">Skills</a><a href="#install">Install</a><a href="https://github.com/Thecoder201061/pinlens-mcp">GitHub ↗</a></nav>
