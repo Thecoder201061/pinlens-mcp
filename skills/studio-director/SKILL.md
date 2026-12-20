@@ -92,7 +92,7 @@ Write a final done card for the task, including selected evidence IDs, proposal 
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### studio_post
 

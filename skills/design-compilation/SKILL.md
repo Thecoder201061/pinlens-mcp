@@ -113,7 +113,7 @@ Consult the [W3C reflow explanation](https://www.w3.org/WAI/WCAG22/Understanding
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### compile_design_system
 

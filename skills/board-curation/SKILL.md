@@ -31,7 +31,7 @@ Return one contact sheet index, a shortlist with distinct jobs, one rejection pe
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### plan_search
 

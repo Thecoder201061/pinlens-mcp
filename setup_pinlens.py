@@ -116,7 +116,7 @@ def release_source():
             return REPO + commit
     except (metadata.PackageNotFoundError, AttributeError, ValueError, TypeError):
         pass
-    return REPO + "feature/design-dna"
+    return REPO + "v2.1.0"
 
 
 def unique(pairs):
@@ -278,7 +278,7 @@ def plan(client, original, command):
                     for old_url in old_args:
                         if not isinstance(old_url, str) or not old_url.startswith(REPO):
                             continue
-                        if not re.fullmatch(r"(?:v1[.]0[.]1|v2[.]0[.]0|feature/design-dna|[0-9a-f]{40})",
+                        if not re.fullmatch(r"(?:v1[.]0[.]1|v2[.][01][.]0|feature/design-dna|[0-9a-f]{40})",
                                             old_url[len(REPO):]):
                             continue
                         if old_args == ["--from", old_url, "pinlens"] and Path(exe).stem.lower() == "uvx":

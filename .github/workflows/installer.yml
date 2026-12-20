@@ -58,4 +58,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum PinLens-* > SHA256SUMS.txt
-          gh release create setup-v2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title 'PinLens desktop installer 2.0' --notes 'Close your clients and run the installer to configure detected OpenCode, Claude Code, Codex, Qwen Code and Goose profiles. Existing settings are backed up alongside the original files. Use --dry-run to preview. Unsigned builds. See README for manual setup.' PinLens-* SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 4
+          for attempt in {1..40}; do
+            gh release view v2.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break
+            sleep 10
+          done
+          test "$(gh release view v2.1.0 --repo "$GITHUB_REPOSITORY" --json targetCommitish -q .targetCommitish)" = "$GITHUB_SHA"
+          gh release upload v2.1.0 --repo "$GITHUB_REPOSITORY" PinLens-* SHA256SUMS.txt
+          gh release download v2.1.0 --repo "$GITHUB_REPOSITORY" -p 'PinLens-*' -D verified
+          (cd verified && sha256sum -c ../SHA256SUMS.txt)

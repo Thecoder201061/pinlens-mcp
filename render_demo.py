@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':w,'height':800})
         print(w,page.evaluate("document.body.scrollWidth"))
         assert page.evaluate("document.body.scrollWidth")<=w
-        assert page.locator('.cards a').count()==7
+        assert page.locator('.cards a').count()==15
     browser.close()
 from PIL import Image
 frames = [Image.open(f"/tmp/tab{i}.png").convert("RGB") for i in range(3)]

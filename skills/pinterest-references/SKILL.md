@@ -78,7 +78,7 @@ A reference is useful if it changes a design decision or demonstrates a constrai
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### plan_search
 

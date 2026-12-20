@@ -45,7 +45,7 @@ Use the reported selector in the exact rendered state. Inspect computed styles a
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### audit_rendered_design
 

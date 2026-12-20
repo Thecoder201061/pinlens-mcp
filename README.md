@@ -2,19 +2,19 @@
 
 **Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
 
-[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#fifteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/runs/50450454764)
+[Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#fifteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/workflows/publish.yml)
 
 [![PinLens interactive poster study with palette measurements and layout analysis](docs/preview.png)](https://thecoder201061.github.io/pinlens-mcp/)
 
-## Install in all detected clients · Studio preview
+## Install in all detected clients · v2.1.0
 
 Close your coding clients, install [uv](https://docs.astral.sh/uv/) and Git if needed, then run this single line in PowerShell, macOS Terminal or a Linux shell.
 
 ```sh
-uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna python -I -m setup_pinlens
+uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 python -I -m setup_pinlens
 ```
 
-Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. This preview has fifteen guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
+Reopen the clients, accept any required trust prompts and ask each agent to call `design_skill` with no arguments. Version 2.1.0 has fifteen guides. The installer registers the stdio server and leaves the optional Studio viewer off. It uses Python modules for setup and server launch. Keep uv and Git installed. Device security policies still apply.
 
 Append `--dry-run` to preview paths without writing client settings. Use `--client codex --client cursor` for a subset. Rerun after installing a new client. The command checks user profiles and known executable names on PATH. Old profile folders can still be detected. Each successful edit of an existing file creates a private adjacent backup. Keep backups private because settings can contain credentials. A conflicting PinLens entry or invalid configuration is skipped and reported. Other clients continue. A nonzero exit can indicate partial success. To undo, remove the pinlens entry or restore the printed backup if the file has not changed since.
 
@@ -28,26 +28,26 @@ Append `--dry-run` to preview paths without writing client settings. Use `--clie
 
 This is best-effort detection of 20 supported targets. It does not crawl project folders, install missing agents or change approval policies. Custom, portable, remote, WSL and managed profiles may need separate setup. Extension detection requires an initialized settings folder. When the VCS installation records its Git revision, generated commands pin that revision. Otherwise the preview branch is used. Run setup again to update. The downloadable v2.0.0 installers below support only the original five clients.
 
-## PinLens Studio · preview
+## PinLens Studio
 
 Watch several connected agents research the same brief on a local, pannable canvas. The viewer shows reported activity, thumbnails, citations, colour studies and creative alternatives. It does not launch external AI models or read client conversations. The stable v2.0.0 installer predates Studio.
 
 Try a six-card offline study in one command with Git and uv installed.
 
 ```sh
-uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna pinlens --studio atlas --demo
+uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 pinlens --studio atlas --demo
 ```
 
 Open the private 127.0.0.1 link printed in your terminal. Keep the command running. Drag the background to pan, scroll or use + and − to zoom, drag cards to rearrange, and click a card or activity entry for details. Fit frames the board. Arrange resets positions. Use Ctrl+C to stop. Omit `--demo` when reopening a study or starting an empty board. Add `--port 0` if 8765 is busy.
 
 ### Optional manual configuration for multiple clients
 
-Use the same preview build for every MCP client on this machine. The viewer runs separately. The MCP server command is `uvx` with arguments `["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]`. Use your client's existing MCP settings, replacing its old PinLens entry if necessary. Do not add the viewer flags to stdio.
+Use the same release for every MCP client on this machine. The viewer runs separately. The MCP server command is `uvx` with arguments `["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0","pinlens"]`. Use your client's existing MCP settings, replacing its old PinLens entry if necessary. Do not add the viewer flags to stdio.
 
 For Claude Code use a project MCP entry like this.
 
 ```json
-{"mcpServers":{"pinlens":{"command":"uvx","args":["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]}}}
+{"mcpServers":{"pinlens":{"command":"uvx","args":["--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0","pinlens"]}}}
 ```
 
 For Codex use this TOML entry.
@@ -55,13 +55,13 @@ For Codex use this TOML entry.
 ```toml
 [mcp_servers.pinlens]
 command = "uvx"
-args = ["--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna", "pinlens"]
+args = ["--from", "git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0", "pinlens"]
 ```
 
 For OpenCode use this local server entry.
 
 ```json
-{"mcp":{"pinlens":{"type":"local","command":["uvx","--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@feature/design-dna","pinlens"]}}}
+{"mcp":{"pinlens":{"type":"local","command":["uvx","--from","git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0","pinlens"]}}}
 ```
 
 Reload each client and confirm it lists studio_read. Give the lead agent this prompt.
@@ -195,7 +195,7 @@ To remove PinLens, close the client and remove only the entry in the table. Alte
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git on your PATH, run the following command in a terminal.
 
 ```sh
-uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.0.0
+uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0
 ```
 
 Run `pinlens --doctor` for an offline configuration check or `pinlens --skills` for a list of guides. If your terminal cannot find PinLens, run `uv tool update-shell` and reopen the terminal. The server uses Python 3.11 or newer. The first install downloads dependencies.
@@ -219,7 +219,7 @@ For clients that read `mcpServers`, merge this entry into your configuration and
 
 For clients using a visual setup form, select local stdio, name the server `pinlens`, set the command to `pinlens`, and leave arguments empty. If the client has a different PATH, use the full executable path returned by `command -v pinlens` on macOS/Linux or `where.exe pinlens` on Windows. A quiet terminal is expected while stdio waits for an MCP request.
 
-Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder201061/pinlens-mcp/releases/tag/v2.0.0) and open it with a client that supports the MCPB UV runtime. The [manifest](manifest.json) and [SHA-256 checksum](server.json) are available for review.
+Prefer a desktop bundle? Download [pinlens.mcpb](https://github.com/Thecoder201061/pinlens-mcp/releases/tag/v2.1.0) and open it with a client that supports the MCPB UV runtime. The [manifest](manifest.json) and [SHA-256 checksum](server.json) are available for review.
 
 ## Try your first brief
 
@@ -243,9 +243,9 @@ Country defaults to US. Reuse the bookmark with the same query and scope for pag
 
 The website shows an original poster study. The capture workflow measures the rendered poster with PinLens and records the three views. Change the foreground and background in the live Contrast tab to test a new pair.
 
-## Design DNA preview
+## Design DNA
 
-These three new tools and the eighth skill require this source checkout. The v2.0.0 downloads above predate them. Run `python -m pip install .` then `python -m examples.build_design` from the repository root. Open the printed file URL to see a poster study translated into a workshop page. The same folder contains the reference, measurements and proposed tokens.
+Design DNA is included in 2.1.0. To run the source example, check out v2.1.0. Run `python -m pip install .` then `python -m examples.build_design` from the repository root. Open the printed file URL to see a poster study translated into a workshop page. The same folder contains the reference, measurements and proposed tokens.
 
 Read the [agent workflow](skills/design-dna/SKILL.md) or call `design_skill` with `{"name":"design-dna"}`. Follow the [runnable Python example](examples/build_design.py) to pass the structured extraction into the blueprint tool. Labels and boxes come from the caller. Font identity and audience reactions require independent evidence.
 
@@ -294,7 +294,7 @@ Call `design_skill` with no arguments to discover the installed guides. Retrieve
 
 ### Load only what the agent needs
 
-Start with the core workflow. Read the calibration setup before replaying a case. Use these JSON arguments with `design_skill` on the preview branch.
+Start with the core workflow. Read the calibration setup before replaying a case. Use these JSON arguments with `design_skill` in version 2.1.0.
 
 | Task | Arguments |
 |---|---|

@@ -95,7 +95,7 @@ Stop preparing new material from that target. Identify any local exports by boar
 
 ## Tool contracts
 
-Read the live MCP schema for the installed version before sending arguments. These fields describe this preview.
+Read the live MCP schema for the installed version before sending arguments. These fields describe PinLens 2.1.0.
 
 ### studio_revision
 
