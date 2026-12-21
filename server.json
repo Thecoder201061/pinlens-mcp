@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Thecoder201061/pinlens-mcp",
-  "description": "Search public images, build moodboards and compare visual references alongside Pinterest.",
+  "description": "Compare UI references, study motion and export a design brief and HTML preview on a local canvas.",
   "repository": {
     "url": "https://github.com/Thecoder201061/pinlens-mcp",
     "source": "github"
   },
-  "version": "2.1.0",
+  "version": "3.7.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/pinlens.mcpb",
-      "fileSha256": "42186f3408d1d9800787ecbc9b6477536309cef22166efc910538fd2b817e2ea",
+      "identifier": "https://github.com/Thecoder201061/pinlens-mcp/releases/download/v3.7.0/pinlens.mcpb",
+      "fileSha256": "a227933717e386b6cfe9321ec9fcb0f790cba6d19f9f60fe4ea8024ba1e2db7f",
       "transport": {
         "type": "stdio"
       }

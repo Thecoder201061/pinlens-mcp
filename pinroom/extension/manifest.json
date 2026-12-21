@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "PinLens · UI sampler",
+  "version": "3.5.0",
+  "description": "Review the visible tab’s styling and send a small sample to your local PinLens project.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": {
+    "default_title": "Sample this interface",
+    "default_popup": "popup.html"
+  }
+}

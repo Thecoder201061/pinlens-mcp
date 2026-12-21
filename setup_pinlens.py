@@ -116,7 +116,7 @@ def release_source():
             return REPO + commit
     except (metadata.PackageNotFoundError, AttributeError, ValueError, TypeError):
         pass
-    return REPO + "v2.1.0"
+    return REPO + "v3.7.0"
 
 
 def unique(pairs):
@@ -278,10 +278,15 @@ def plan(client, original, command):
                     for old_url in old_args:
                         if not isinstance(old_url, str) or not old_url.startswith(REPO):
                             continue
-                        if not re.fullmatch(r"(?:v1[.]0[.]1|v2[.][01][.]0|feature/design-dna|[0-9a-f]{40})",
+                        if not re.fullmatch(r"(?:v1[.]0[.]1|v2[.][01][.]0|v3[.]7[.]0|feature/design-dna|[0-9a-f]{40})",
                                             old_url[len(REPO):]):
                             continue
                         if old_args == ["--from", old_url, "pinlens"] and Path(exe).stem.lower() == "uvx":
+                            candidate = upgrade_launcher(client, original, previous, entry)
+                            if parse(candidate) == {**obj, key: {**siblings, "pinlens": entry}}:
+                                return candidate
+                        if (Path(new_url).is_absolute() and Path(exe).stem.lower()=="uv"
+                                and old_args == ["run","--no-config","--no-project","--python","3.12","--with",old_url,"python","-I","-m","pinlens"]):
                             candidate = upgrade_launcher(client, original, previous, entry)
                             if parse(candidate) == {**obj, key: {**siblings, "pinlens": entry}}:
                                 return candidate
@@ -335,6 +340,12 @@ def apply(client, path, command, preview=False):
 
 
 def server_command(preview):
+    if "--ui-local" in sys.argv:
+        root=Path(__file__).resolve().parent
+        if not (root/"pinroom"/"room.js").is_file() or not (root/"pyproject.toml").is_file() or not shutil.which("uv"):
+            raise ValueError("Run the local installer in the extracted UI project with uv available.")
+        return [shutil.which("uv"), "run", "--no-config", "--no-project", "--python", "3.12", "--with", str(root), "python", "-I", "-m", "pinlens"]
+
     if not getattr(sys, "frozen", False):
         launcher = shutil.which("uv")
         if launcher:
@@ -363,6 +374,7 @@ def main():
         pinlens.main()
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ui-local",action="store_true",help="Bind to the extracted UI source folder")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--client", action="append", choices=CLIENTS,
                         help="Only configure selected clients. Extensions need existing settings folders.")

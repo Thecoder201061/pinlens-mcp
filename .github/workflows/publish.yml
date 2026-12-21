@@ -35,7 +35,7 @@ jobs:
             gh release download "$tag" -p pinlens.mcpb -D existing
             cmp existing/pinlens.mcpb pinlens.mcpb
           else
-            gh release create "$tag" pinlens.mcpb server.json --target "$GITHUB_SHA" --title "PinLens MCP $tag" --notes "Key-free public image discovery, shared local Studio boards, Design DNA, visual debugging, 28 MCP tools and 15 searchable skills with 108 worked cases. Install with uv tool install git+https://github.com/Thecoder201061/pinlens-mcp.git@$tag or use the UV bundle in a compatible host. Pinterest API search requires appropriate credentials."
+            gh release create "$tag" pinlens.mcpb server.json --target "$GITHUB_SHA" --title "PinLens MCP $tag" --notes "Compare two UI references on a local canvas, choose typography and colors, study motion and audio cues in Live, then export design.md and preview.html. Includes the optional Chrome sampler and 15 UI design guides. Download Source code (zip), extract it and run start.cmd on Windows or sh start.sh on macOS and Linux with uv installed. See the README for MCP setup."
           fi
           mkdir verified
           gh release download "$tag" -p pinlens.mcpb -p server.json -D verified

@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8" /><style>
+  body {
+    width: 325px;
+    margin: 20px;
+    font: 14px/1.5 system-ui;
+    color: #242526;
+  }
+  h2 {
+    letter-spacing: -1px;
+    margin: 0;
+  }
+  b {
+    color: #c43208;
+  }
+  input,
+  button {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 6px 0;
+    font: inherit;
+  }
+  button {
+    background: #1b1c1e;
+    color: white;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  #forget {
+    background: white;
+    color: #222;
+    padding: 6px;
+  }
+  #chips {
+    display: flex;
+    margin: 12px 0;
+  }
+  i {
+    height: 35px;
+    flex: 1;
+    border: 1px solid #ddd;
+  }
+  #info {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  small {
+    color: #666;
+  }
+  summary {
+    cursor: pointer;
+  }
+</style>
+<h2><b>◉</b> PinLens</h2>
+<small
+  >Only visible styles and hostname. No page text, cookies or
+  screenshots.</small
+>
+<p id="info">Reading this tab…</p>
+<div id="chips"></div>
+<label
+  >Private pairing link from Connect Chrome<input
+    type="password"
+    id="link"
+    autocomplete="off" /></label
+><label
+  >What should we borrow?<input
+    id="note"
+    maxlength="400"
+    placeholder="e.g. compact toolbar and type scale"
+/></label>
+<button id="send" disabled>Send to canvas</button
+><button id="forget">Disconnect</button>
+<div role="status" id="status"></div>
+<script src="popup.js"></script>

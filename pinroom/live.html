@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PinLens / Live study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #171a19;
+        --muted: #696d67;
+        --edge: #dcded7;
+        --acid: #d1fd85;
+        --paper: #f4f5f0;
+        --coral: #ff5e32;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      .row,
+      .between,
+      nav,
+      .dot,
+      .metric,
+      .pill,
+      .tabs,
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .between,
+      summary {
+        justify-content: space-between;
+      }
+      header {
+        padding: 14px 3.2%;
+        background: #fff;
+        border-bottom: 1px solid var(--edge);
+      }
+      header strong {
+        font-size: 22px;
+        letter-spacing: -1px;
+      }
+      .mark {
+        height: 28px;
+        width: 28px;
+        border-radius: 50%;
+        border: 8px solid var(--coral);
+        box-shadow: inset 0 0 0 2px white;
+        background: black;
+      }
+      .space {
+        flex: 1;
+      }
+      .line {
+        width: 1px;
+        height: 24px;
+        background: var(--edge);
+        margin: 0 7px;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input,
+      textarea,
+      .btn {
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        background: #fff;
+        padding: 10px 14px;
+        min-width: 0;
+        min-height: 40px;
+      }
+      button,
+      .btn,
+      select,
+      summary {
+        cursor: pointer;
+        font-weight: 550;
+      }
+      button:disabled {
+        opacity: 0.41;
+        cursor: default;
+      }
+      button:hover:not(:disabled),
+      .btn:hover {
+        border-color: #7b8276;
+      }
+      .btn {
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus,
+      select:focus,
+      textarea:focus,
+      summary:focus-visible {
+        outline: 3px solid #ed6131;
+        outline-offset: 2px;
+      }
+      .black {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .stop {
+        background: #b53117;
+        color: white;
+        border-color: transparent;
+      }
+      .mini,
+      .pill,
+      .meterhead,
+      .clock {
+        font: 11px/1.4 var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: #f1f2ed;
+        color: #474d45;
+      }
+      .pill:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #92968e;
+      }
+      .pill.active {
+        background: var(--acid);
+        color: #233619;
+      }
+      .pill.active:before {
+        background: #317719;
+      }
+      main {
+        width: min(94%, 1440px);
+        margin: 20px auto 44px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(27px, 3vw, 42px);
+        letter-spacing: -0.055em;
+        line-height: 1.15;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.55px;
+      }
+      h3 {
+        font-size: 15px;
+        letter-spacing: -0.2px;
+      }
+      small,
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .sub {
+        margin: 7px 0 0;
+      }
+      .tabs {
+        flex-wrap: wrap;
+        gap: 4px;
+        background: #e7e9e2;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .tabs button {
+        background: none;
+        border: 0;
+        min-height: 34px;
+        padding: 7px 14px;
+        font-size: 13px;
+        color: #50564d;
+      }
+      .tabs [aria-pressed="true"] {
+        background: white;
+        color: #151815;
+        box-shadow: 0 1px 4px #2c351322;
+      }
+      #controls {
+        margin: 17px 0 10px;
+        gap: 9px;
+        align-items: stretch;
+        display: flex;
+        flex-wrap: wrap;
+      }
+      #controls input[type="url"],
+      #controls input[type="file"] {
+        flex: 1;
+        width: 100%;
+      }
+      input[type="checkbox"] {
+        min-height: 0;
+        accent-color: #212320;
+        width: 16px;
+        height: 16px;
+      }
+      input[type="number"] {
+        width: 94px;
+      }
+      .check {
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+      }
+      #guide {
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #52594d;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .box {
+        border-radius: 17px;
+        border: 1px solid var(--edge);
+        background: white;
+        overflow: hidden;
+      }
+      .console {
+        background: #151817;
+        border-color: #151817;
+        color: #f8faf4;
+      }
+      .meterhead {
+        padding: 14px 20px;
+        color: #d0d6cd;
+      }
+      .clock {
+        color: var(--acid);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      #frame {
+        aspect-ratio: 16/8.6;
+        position: relative;
+        background: #090b0b;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      #frame video,
+      #frame canvas {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        inset: 0;
+      }
+      #splash {
+        position: relative;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at 50% 48%, #2f3b2b, #121612 74%);
+      }
+      #splash div {
+        position: relative;
+        z-index: 1;
+      }
+      #splash p {
+        font-size: clamp(27px, 4vw, 56px);
+        line-height: 1.02;
+        letter-spacing: -0.061em;
+        font-weight: 500;
+      }
+      #splash small {
+        display: block;
+        margin: 15px auto;
+        color: #c5c9bd;
+      }
+      #demo {
+        background: var(--acid);
+        color: #222a1f;
+        border: 0;
+        font-size: 13px;
+      }
+      #splash svg {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0.48;
+      }
+      .graph {
+        padding: 18px 20px 15px;
+      }
+      #graph {
+        width: 100%;
+        height: 70px;
+        display: block;
+      }
+      .key {
+        color: #c3c8bd;
+        font-size: 11px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding-top: 7px;
+      }
+      .key span:before {
+        content: "";
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 6px;
+        border-radius: 50%;
+        height: 7px;
+        width: 7px;
+        background: var(--acid);
+      }
+      .key span + span:before {
+        background: #ff8a5a;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        border-top: 1px solid #393e39;
+      }
+      .metric {
+        display: block;
+        padding: 14px 15px;
+        min-width: 0;
+        border-right: 1px solid #393e39;
+      }
+      .metric small {
+        color: #bbc3b6;
+        display: block;
+        margin-bottom: 5px;
+      }
+      .metric b {
+        font: 500 clamp(17px, 2vw, 26px) var(--mono);
+        letter-spacing: -0.055em;
+      }
+      .block {
+        padding: 19px;
+      }
+      .stack {
+        display: grid;
+        gap: 15px;
+        min-width: 0;
+      }
+      .stack .box {
+        min-width: 0;
+      }
+      #events {
+        max-height: 260px;
+        overflow: auto;
+        margin-top: 9px;
+      }
+      #events button {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 62px 1fr auto;
+        align-items: center;
+        text-align: left;
+        gap: 5px;
+        font-size: 13px;
+        border: 0;
+        border-top: 1px solid #ededeb;
+        border-radius: 0;
+        padding: 11px 7px;
+      }
+      #events button:hover {
+        background: #f7f8f4;
+      }
+      #events button[aria-pressed="true"] {
+        background: #edf8de;
+        border-radius: 7px;
+      }
+      #events time {
+        font: 12px var(--mono);
+        color: #535b4e;
+      }
+      #events i {
+        border-radius: 4px;
+        display: block;
+        width: 44px;
+        height: 19px;
+      }
+      #events .empty {
+        padding: 15px 0;
+      }
+      #lesson {
+        font-size: 17px;
+        line-height: 1.37;
+        letter-spacing: -0.025em;
+        margin: 13px 0;
+      }
+      #colours {
+        display: flex;
+        gap: 4px;
+        margin-top: 12px;
+      }
+      #colours span {
+        flex: 1;
+        font: 10px var(--mono);
+        min-width: 0;
+      }
+      #colours i {
+        display: block;
+        height: 26px;
+        margin-bottom: 4px;
+        border-radius: 5px;
+        border: 1px solid #0001;
+      }
+      #note {
+        width: 100%;
+        margin: 13px 0 8px;
+        font-size: 13px;
+      }
+      .wide {
+        width: 100%;
+      }
+      .pad {
+        margin-top: 14px;
+      }
+      .soft {
+        background: #fcfcfa;
+      }
+      #guide a,
+      #jump {
+        font-weight: 600;
+      }
+      label[for="scope"] {
+        font-weight: 600;
+      }
+      summary {
+        list-style: none;
+      }
+      summary:after {
+        content: "+";
+      }
+      details[open] summary:after {
+        content: "−";
+      }
+      #scope {
+        width: 100%;
+        margin-top: 10px;
+      }
+      #scope:not([value="off"]) {
+        font-size: 13px;
+      }
+      #grant {
+        font-weight: 600;
+        color: #ac371b;
+      }
+      #msg {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        padding: 14px 18px;
+        background: #20241f;
+        color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px #10101022;
+        max-width: 94%;
+        width: max-content;
+      }
+      #captions {
+        max-width: 100%;
+        width: 100%;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      #alert {
+        color: #9e3319;
+        font-size: 13px;
+      }
+      .inline {
+        border: 0;
+        padding: 4px;
+        background: transparent;
+        min-height: auto;
+        font-size: 12px;
+        text-decoration: underline;
+      }
+      #agentLog {
+        max-height: 120px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #reply {
+        flex: 1;
+      }
+      @media (max-width: 940px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          max-width: 760px;
+        }
+        .title {
+          flex-wrap: wrap;
+        }
+        #controls input[type="url"] {
+          flex-basis: 70%;
+        }
+      }
+      @media (max-width: 600px) {
+        header {
+          gap: 6px;
+          padding: 11px 3%;
+        }
+        header .hide,
+        .line {
+          display: none;
+        }
+        header strong {
+          font-size: 19px;
+        }
+        main {
+          margin-top: 16px;
+        }
+        .tabs {
+          width: 100%;
+        }
+        .tabs button {
+          flex: 1;
+          padding: 6px 9px;
+        }
+        #controls input[type="url"],
+        #controls input[type="file"] {
+          flex-basis: 100%;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #frame {
+          min-height: 220px;
+        }
+        .block {
+          padding: 14px;
+        }
+        .meterhead {
+          padding: 13px;
+        }
+        .graph {
+          padding: 12px;
+        }
+        #colours span {
+          font-size: 9px;
+        }
+        #stop,
+        .btn {
+          padding: 9px;
+        }
+        #events button {
+          grid-template-columns: 56px 1fr auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="mark"></span><strong>PinLens</strong>
+      <div class="line"></div>
+      <span class="hide">Live study</span><span class="space"></span
+      ><span class="pill" id="badge">Ready</span
+      ><button class="stop" id="stop" hidden>Stop</button
+      ><a id="back" class="btn" target="_blank" rel="noreferrer"
+        >Canvas
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M2 10L10 2M2 2H10V10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          /></svg
+      ></a>
+    </header>
+    <main>
+      <div class="between title">
+        <h1>Study a sequence</h1>
+        <nav class="tabs" aria-label="Source">
+          <button id="youtube" aria-pressed="true">YouTube</button>
+          <button id="file" aria-pressed="false">Local file</button>
+          <button id="tab" aria-pressed="false">Browser tab</button>
+        </nav>
+      </div>
+      <div id="controls">
+        <input
+          type="url"
+          placeholder="Paste a YouTube link"
+          id="url"
+          aria-label="YouTube URL"
+        />
+        <button id="open">Open video ↗</button>
+        <input
+          hidden
+          id="media"
+          type="file"
+          accept="video/*,audio/*"
+          aria-label="Local video or audio"
+        />
+        <label id="offsetLabel" class="check"
+          >Start at
+          <input
+            id="offset"
+            type="number"
+            value="0"
+            min="0"
+            max="604799"
+            step="1"
+            aria-label="Video start in seconds"
+          />s</label
+        >
+        <label class="check"
+          ><input id="sound" type="checkbox" checked />Audio</label
+        >
+        <button class="black" id="start">Share tab</button>
+      </div>
+      <p id="guide"></p>
+      <div role="alert" id="alert"></div>
+      <div class="grid">
+        <div class="stack">
+          <div class="box console">
+            <div class="between meterhead">
+              <span id="feed">Live monitor</span
+              ><span class="clock" id="time">00:00.0</span>
+            </div>
+            <div id="frame">
+              <video muted playsinline id="movie" hidden></video>
+              <canvas width="960" height="516" id="art" hidden></canvas>
+              <div id="splash">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 800 400"
+                  preserveAspectRatio="xMidYMid slice"
+                  id="lines"
+                ></svg>
+                <div>
+                  <p>See the change.<br />Hear the cue.</p>
+                  <small>Video, audio and UI in one timeline</small
+                  ><button id="demo">Run 16s local demo →</button>
+                </div>
+              </div>
+            </div>
+            <div class="graph">
+              <canvas
+                id="graph"
+                width="1050"
+                height="118"
+                aria-label="Recent sampled motion and sound energy"
+              ></canvas>
+              <div class="key">
+                <span>Changed pixels</span><span>Sound level</span>
+                <div class="space"></div>
+                <div id="step">0 samples</div>
+              </div>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <small>Scene changes</small><b id="cuts">—</b>
+              </div>
+              <div class="metric">
+                <small>Motion</small><b id="movement">—</b>
+              </div>
+              <div class="metric">
+                <small>RMS · dBFS</small><b id="rms">—</b>
+              </div>
+              <div class="metric">
+                <small>Peak · dBFS</small><b id="peak">—</b>
+              </div>
+            </div>
+          </div>
+          <section class="box block">
+            <div class="between">
+              <h2>Session summary</h2>
+              <button id="download" disabled>Save notes ↓</button>
+            </div>
+            <p id="stats" class="sub">
+              Analysis runs locally. No video or audio file is saved.
+            </p>
+            <p id="insight" class="pad">
+              Look for the moments when an interface changes state. Pin a useful
+              decision to carry it into your next design.
+            </p>
+            <div class="between pad">
+              <small id="storage">Latest 32 moments in memory</small
+              ><button id="clear" class="inline" disabled>Clear study</button>
+            </div>
+          </section>
+          <details class="box block">
+            <summary>Spoken design topics · optional</summary>
+            <p class="sub">
+              Load SRT or VTT before starting. The browser holds cues for this
+              session. The study uses topic labels and candidate values such as
+              padding or transition duration. Confirm them before reuse. No
+              speech transcription.
+            </p>
+            <input
+              type="file"
+              accept=".srt,.vtt"
+              id="captions"
+              aria-label="Captions"
+            /><small id="cueInfo"></small>
+          </details>
+        </div>
+        <div class="stack">
+          <section class="box block">
+            <div class="between">
+              <h2>Moments <span class="mini" id="total">00</span></h2>
+              <button class="inline" id="markNow" disabled>+ Mark now</button>
+            </div>
+            <div id="events">
+              <p class="empty sub">
+                Scene changes, sound attacks and caption cues will appear here.
+              </p>
+            </div>
+          </section>
+          <section class="box block">
+            <div class="between">
+              <span class="mini" id="type">Observation</span
+              ><button id="follow" class="inline" hidden>Follow live</button>
+            </div>
+            <p id="lesson">Select a moment to review its evidence.</p>
+            <div class="sub" id="measure"></div>
+            <div id="colours"></div>
+            <a id="jump" hidden target="_blank" rel="noreferrer"
+              >Open approximate time ↗</a
+            >
+            <input
+              id="note"
+              type="text"
+              maxlength="180"
+              aria-label="Your design decision"
+              placeholder="Add a design decision (optional)"
+            />
+            <button class="black wide" id="pin" disabled>Pin to canvas</button>
+            <p class="sub" id="pinInfo">
+              Only the measurements and your note go to the board.
+            </p>
+          </section>
+          <section class="box block soft">
+            <label for="scope">Coding agent access</label>
+            <select id="scope" disabled>
+              <option value="off">Off · local analysis only</option>
+              <option value="metrics">Share measurements</option>
+              <option value="frame">Share measurements + current frame</option>
+            </select>
+            <p class="sub" id="grant"></p>
+            <p class="sub" id="access">
+              Sharing includes study totals and new samples. Agents on this
+              board and their providers may receive them. Audio and subtitle
+              text stay local.
+            </p>
+            <button class="inline" id="copyPrompt" hidden>
+              Copy prompt for my coding agent
+            </button>
+            <div id="agentLog" class="sub"></div>
+            <form id="ask" class="row pad">
+              <input
+                id="reply"
+                placeholder="Message your agent"
+                maxlength="800"
+                required
+                aria-label="Message board"
+              /><button>Send</button>
+            </form>
+          </section>
+        </div>
+      </div>
+      <p class="sub pad">
+        Study only media you may analyze. Choose a single tab without private
+        content. No microphone or desktop recording. The monitor samples up to
+        twice a second and stops after 30 minutes.
+      </p>
+    </main>
+    <div id="msg" role="status" hidden></div>
+    <script src="/live.js"></script>
+  </body>
+</html>

@@ -64,7 +64,7 @@ class Wire(unittest.IsolatedAsyncioTestCase):
                      env={"PINLENS_STUDIO_DIR": folder, "PINLENS_IMAGE_DIR": folder, "PINTEREST_ACCESS_TOKEN": ""})
             async with stdio_client(params) as (r, w), ClientSession(r, w) as client:
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 28)
+                self.assertEqual(len((await client.list_tools()).tools), 35)
                 async def read_guide(**args):
                     response = await client.call_tool("design_skill", args)
                     self.assertFalse(response.isError)

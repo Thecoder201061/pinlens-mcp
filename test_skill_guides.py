@@ -23,11 +23,7 @@ def blocks(body, language):
 
 
 def cases(name):
-    workshop = GUIDES[name].split("## Calibration workshop", 1)[1]
-    for title, body in p.guide_sections(workshop).values():
-        data = [json.loads(s) for s in blocks(body, "json")]
-        if data:
-            yield title, data
+    return json.loads(Path(__file__).with_name("calibration.json").read_text())[name]
 
 
 class Manuals(unittest.TestCase):

@@ -1,0 +1,143 @@
+[
+  {
+    "title": "Forma / Editorial",
+    "colors": [
+      "#f6f4ed",
+      "#161813",
+      "#fc5228",
+      "#efba69",
+      "#aec1b1"
+    ],
+    "width": 1440,
+    "height": 900,
+    "styles": [
+      {
+        "role": "heading",
+        "family": "Georgia",
+        "size": 64,
+        "weight": 400,
+        "leading": 68,
+        "radius": 0,
+        "padding": 0,
+        "motion": 0,
+        "rect": [
+          84,
+          136,
+          880,
+          136
+        ],
+        "tracking": -1.5,
+        "gap": 0,
+        "foreground": "#161813",
+        "background": "#f6f4ed",
+        "layout": "block",
+        "shadow": false,
+        "blur": 0,
+        "easing": "ease-out"
+      },
+      {
+        "role": "body",
+        "family": "Arial",
+        "size": 16,
+        "weight": 400,
+        "leading": 26,
+        "radius": 0,
+        "padding": 0,
+        "motion": 0,
+        "rect": [
+          84,
+          310,
+          540,
+          104
+        ],
+        "tracking": 0,
+        "gap": 0,
+        "foreground": "#161813",
+        "background": "#f6f4ed",
+        "layout": "block",
+        "shadow": false,
+        "blur": 0,
+        "easing": "ease-out"
+      }
+    ],
+    "note": "Use a large serif headline and a narrow measure for the introduction."
+  },
+  {
+    "title": "Tide / Controls",
+    "colors": [
+      "#152b26",
+      "#f3f8e3",
+      "#c2f575",
+      "#809f93",
+      "#405951"
+    ],
+    "width": 1280,
+    "height": 800,
+    "styles": [
+      {
+        "role": "action",
+        "family": "Arial",
+        "size": 16,
+        "weight": 600,
+        "leading": 22,
+        "radius": 24,
+        "padding": 22,
+        "motion": 180,
+        "rect": [
+          80,
+          490,
+          235,
+          58
+        ],
+        "tracking": 0,
+        "gap": 0,
+        "foreground": "#f3f8e3",
+        "background": "#152b26",
+        "layout": "block",
+        "shadow": false,
+        "blur": 0,
+        "easing": "ease-out"
+      }
+    ],
+    "note": "Borrow the pill controls. Keep the keyboard focus ring visible."
+  },
+  {
+    "title": "Index / Grid",
+    "colors": [
+      "#dee2ff",
+      "#141934",
+      "#5848de",
+      "#faac90",
+      "#99a1ef"
+    ],
+    "width": 390,
+    "height": 844,
+    "styles": [
+      {
+        "role": "panel",
+        "family": "system-ui",
+        "size": 18,
+        "weight": 500,
+        "leading": 25,
+        "radius": 14,
+        "padding": 24,
+        "motion": 240,
+        "rect": [
+          20,
+          96,
+          350,
+          502
+        ],
+        "tracking": 0,
+        "gap": 24,
+        "foreground": "#141934",
+        "background": "#dee2ff",
+        "layout": "grid",
+        "shadow": false,
+        "blur": 0,
+        "easing": "ease-out"
+      }
+    ],
+    "note": "Carry the panel spacing into a single column on mobile."
+  }
+]
