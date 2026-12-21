@@ -1,6 +1,56 @@
 # PinLens MCP
 
-**Key-free visual research and Pinterest tools for AI design agents.** Turn a brief into targeted searches, compare up to six references, then export colour tokens with contrast checks.
+Turn a design brief into a moodboard, compare visual references and export colour choices with contrast checks. PinLens runs on your computer. Use the sample board on its own or connect a coding agent through the Model Context Protocol (MCP).
+
+## Where can I use PinLens?
+
+| I want to… | Where to start | What I need |
+|---|---|---|
+| See an example on a phone or computer | [Open the interactive walkthrough](https://thecoder201061.github.io/pinlens-mcp/#compare) | A browser |
+| Explore a board on my computer | [Try the local demo](#try-the-local-demo) | Windows, macOS or Linux with Git and uv |
+| Research a real brief | [Connect a coding agent](#connect-a-coding-agent) | A local MCP client such as Claude Code, Codex, OpenCode, Qwen Code, Cursor or Goose |
+| Search public collections | [Choose a collection](#key-free-image-search) | Internet access. NASA and Cleveland work without API keys |
+| Research on Pinterest | Use `plan_search` for search links or `search_pins` for live results | Links work without credentials. Live results require an authorised Pinterest token and the relevant app access |
+
+The website shows examples. Your own Studio board runs on the computer where you start PinLens. This guide covers the **v2.1.0** release.
+
+## Try the local demo
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Git](https://git-scm.com/downloads). Open PowerShell on Windows or Terminal on macOS or Linux. Run this command from any folder.
+
+```sh
+uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 python -I -m pinlens --studio atlas --demo
+```
+
+1. Allow the first run to download dependencies. Open the private `127.0.0.1` link printed in the terminal on the same computer. Keep the terminal running.
+2. A new `atlas` board opens with six example cards. Select a card to inspect its evidence. Drag the background to pan, scroll to zoom and use **Fit** to bring the board back into view.
+3. Press **Ctrl+C** in the terminal to stop the viewer. To reopen the existing board, remove `--demo`. To start a separate empty project, replace `--studio atlas --demo` with `--studio portfolio`. If port 8765 is busy, append `--port 0`.
+
+## Connect a coding agent
+
+Close the client first. This example configures only Codex. Replace `codex` with `claude`, `opencode`, `qwen`, `cursor` or `goose` to choose a different client. Append `--dry-run` to inspect the destination without changing settings.
+
+```sh
+uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 python -I -m setup_pinlens --client codex
+```
+
+Restart the client and enable PinLens if prompted. With the demo open, paste this into the agent chat.
+
+> Use PinLens to call studio_read on board atlas. Summarise the cards you find. Pick one colour pair, check it with check_contrast and tell me where it could work in a web interface.
+
+For a first project, start the empty `portfolio` board above and try this prompt.
+
+> Use PinLens to research a photography portfolio. Search the Cleveland collection for four landscape references. Post the findings on the portfolio board with source links. Suggest a background, text colour and button colour. Check the contrast and explain which detail each reference contributed.
+
+If the agent cannot find PinLens, run the following check. It reports the installed version, skill count and local configuration. A successful check confirms the server starts. Verify the client connection separately by asking the agent to list the PinLens skills.
+
+```sh
+uv run --no-config --no-project --python 3.12 --with git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 python -I -m pinlens --doctor
+```
+
+Keep private board links and credentials out of public posts. Your AI provider may receive the material you share through your client.
+
+## Examples and downloads
 
 [Interactive website](https://thecoder201061.github.io/pinlens-mcp/) · [Download the MCP bundle](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.1.0/pinlens.mcpb) · [Demo GIF](docs/demo.gif) · [Design skills](#fifteen-design-skills) · [Research](RESEARCH.md) · [Registry publication](https://github.com/Thecoder201061/pinlens-mcp/actions/workflows/publish.yml)
 
@@ -36,13 +86,7 @@ This is best-effort detection of 20 supported targets. It does not crawl project
 
 Watch several connected agents research the same brief on a local, pannable canvas. The viewer shows reported activity, thumbnails, citations, colour studies and creative alternatives. It does not launch external AI models or read client conversations. The stable v2.0.0 installer predates Studio.
 
-Try a six-card offline study in one command with Git and uv installed.
-
-```sh
-uvx --from git+https://github.com/Thecoder201061/pinlens-mcp.git@v2.1.0 pinlens --studio atlas --demo
-```
-
-Open the private 127.0.0.1 link printed in your terminal. Keep the command running. Drag the background to pan, scroll or use + and − to zoom, drag cards to rearrange, and click a card or activity entry for details. Fit frames the board. Arrange resets positions. Use Ctrl+C to stop. Omit `--demo` when reopening a study or starting an empty board. Add `--port 0` if 8765 is busy.
+Use the [local demo](#try-the-local-demo) to explore a first board. For shared work, give each agent the same board name and run the clients under the same OS user. The viewer shows the activity agents report to PinLens.
 
 ### Optional manual configuration for multiple clients
 
@@ -155,6 +199,10 @@ These tools send your query to the chosen collections. Use public terms only. Fo
 
 ## Older v2.0.0 setup for five clients
 
+<details>
+<summary>Expand only if you already use v2.0.0</summary>
+
+
 Close your coding clients so they cannot save stale settings over the update. Choose a build, extract ZIP files, then run PinLens once. The installer includes the MCP server. No Python, Git, API key or JSON editing is needed for local tools.
 
 [Windows x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-windows-x64.exe) · [Mac Apple silicon](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-macos-arm64.zip) · [Mac Intel](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-macos-x64.zip) · [Linux x64](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/PinLens-linux-x64.zip) · [SHA-256 checksums](https://github.com/Thecoder201061/pinlens-mcp/releases/download/v2.0.0/SHA256SUMS.txt)
@@ -193,6 +241,8 @@ The installer respects absolute OPENCODE_CONFIG, XDG_CONFIG_HOME, CLAUDE_CONFIG_
 Existing settings are backed up beside the original as `<filename>.pinlens-<random>.bak`. Backups can contain secrets. Keep them private. Identical entries are skipped. Conflicting entries, symlinked files, malformed settings and unsupported structures are left alone. A failure in one profile does not roll back the other profiles. Check the per-client results.
 
 To remove PinLens, close the client and remove only the entry in the table. Alternatively, restore its backup if you have made no other changes since setup. Once all clients are disconnected you can delete the installer copy under `~/.pinlens/`. The installer does not configure Pinterest credentials or give agents access to a local image directory.
+
+</details>
 
 ## Install the server only
 
